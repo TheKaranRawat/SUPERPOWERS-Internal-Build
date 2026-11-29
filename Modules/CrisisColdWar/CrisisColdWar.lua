@@ -65,7 +65,7 @@ local CONFIG = {
 	MANHATTAN_PROJECT = "PROJECT_MANHATTAN_PROJECT",
 
 	-- Which unit types count as nukes
-	NUKE_UNITS = { "UNIT_ATOMIC_BOMB", "UNIT_NUCLEAR_MISSILE" },
+	NUKE_UNITS = { "UNIT_ATOMIC_BOMB", "UNIT_NUCLEAR_MISSILE", "UNIT_TSAR_BOMBA", "UNIT_ICBM_MISSILE" },
 
 	-- How often the expensive unit scan runs. Opening the popup never scans;
 	-- it shows the last snapshot (the footer says which turn it is from).
