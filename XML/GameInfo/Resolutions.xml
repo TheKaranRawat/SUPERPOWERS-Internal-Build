@@ -295,7 +295,7 @@
 			<Where Type="RESOLUTION_WORLD_RELIGION"/>
 		</Update>
 		<Update>
-			<Set TechPrereqAnyMember="TECH_NUCLEAR_FISSION"/>
+			<Set TechPrereqAnyMember="TECH_ENVIRONMENTALISM"/>
 			<Where Type="RESOLUTION_NUCLEAR_NON_PROLIFERATION"/>
 		</Update>
 
