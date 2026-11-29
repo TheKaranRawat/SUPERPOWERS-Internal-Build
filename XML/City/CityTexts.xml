@@ -696,7 +696,7 @@
 			<Text>[ICON_RES_ELECTRICITY] Superconducting Power Transmission Cable[ENDCOLOR]</Text>
 		</Row>
 		<Row Tag="TXT_KEY_BUILDING_SUPERCONDUCTING_CABLE_HELP">
-			<Text>-8 [ICON_RES_ELECTRICITY] Electricity consumed by the city. [NEWLINE][NEWLINE]Must be built in XL Cities.</Text>
+			<Text>-20 [ICON_RES_ELECTRICITY] Electricity consumed by the city. [NEWLINE][NEWLINE]Must be built in XL Cities.</Text>
 		</Row>
 		<Row Tag="TXT_KEY_CIV5_BUILDINGS_SUPERCONDUCTING_CABLE_TEXT">
 			<Text>Superconductivity is a phenomenon of exactly zero electrical resistance and expulsion of magnetic flux fields occurring in certain materials when cooled below a characteristic critical temperature. </Text>
