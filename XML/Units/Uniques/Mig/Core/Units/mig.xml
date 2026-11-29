@@ -7,8 +7,8 @@
 			<Class>UNITCLASS_MIG_21</Class>
 			<Type>UNIT_MC_SOVIET_MIG_21</Type>
 			<PrereqTech>TECH_ROCKETRY</PrereqTech>
-			<RangedCombat>180</RangedCombat>
-			<Cost>400</Cost>
+			<RangedCombat>160</RangedCombat>
+			<Cost>320</Cost>
 			<Moves>3</Moves>
 			<Immobile>true</Immobile>
 			<Range>10</Range>
@@ -38,7 +38,7 @@
 			<MoveRate>AIR_REBASE</MoveRate>
 			<ProjectPrereq>PROJECT_MIG</ProjectPrereq>
 			<HurryCostModifier>-1</HurryCostModifier>
-			<ExtraMaintenanceCost>200</ExtraMaintenanceCost>
+			<ExtraMaintenanceCost>140</ExtraMaintenanceCost>
 		</Row>
 	
    </Units>
