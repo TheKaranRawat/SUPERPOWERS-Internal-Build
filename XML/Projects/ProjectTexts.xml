@@ -29,7 +29,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_SPARTAN300_TRAINING">
-			<Text>Spartiates Training Project</Text>
+			<Text>Spartan Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_SPARTAN300_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to purchase the elite infantry unit: [COLOR_YIELD_GOLD]Spartiates[ENDCOLOR].</Text>
@@ -40,7 +40,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_NUMIDIAN_TRAINING">
-			<Text>Numidian Cavalry Training Project</Text>
+			<Text>Numidian Cavalry Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_NUMIDIAN_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to purchase the elite infantry unit: [COLOR_YIELD_GOLD]Numidian Cavalry[ENDCOLOR].</Text>
@@ -52,7 +52,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_RIDER_TRAINING">
-			<Text>Elite Rider Training Project</Text>
+			<Text>Elite Rider Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_RIDER_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to purchase the elite cavalry unit: [COLOR_YIELD_GOLD]Dark Armored Rider[ENDCOLOR].</Text>
@@ -63,7 +63,7 @@
 		
 		
 		<Row Tag="TXT_KEY_PROJECT_LANDSKNECHT_TRAINING">
-			<Text>Landsknecht Mercenary Project</Text>
+			<Text>Landsknecht Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_LANDSKNECHT_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to purchase the elite mercenary unit: [COLOR_YIELD_GOLD]Landsknecht[ENDCOLOR].</Text>
@@ -73,7 +73,7 @@
 		</Row>
 
 		<Row Tag="TXT_KEY_PROJECT_LONGBOWMAN_TRAINING">
-			<Text>Longbowman Training Project</Text>
+			<Text>Longbowman Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_LONGBOWMAN_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the elite archery unit: [COLOR_YIELD_GOLD]Longbowman[ENDCOLOR]. </Text>
@@ -98,7 +98,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_PROTOTYPE_KOREAN_HWACHA">
-			<Text>Early Multiple Rocket Launcher Project</Text>
+			<Text>Early MLRS Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_PROTOTYPE_KOREAN_HWACHA_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the prototype multiple rocket launcher: [COLOR_YIELD_GOLD]Hwacha[ENDCOLOR]. </Text>
@@ -111,7 +111,7 @@
 		
 		
 		<Row Tag="TXT_KEY_PROJECT_MUSKETEER_TRAINING">
-			<Text>Ski Infantry Training Project</Text>
+			<Text>Elite Infantry Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_MUSKETEER_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to train the elite infantry unit: [COLOR_YIELD_GOLD]Ski Infantry[ENDCOLOR]. </Text>
@@ -174,7 +174,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_ELITE_SNIPER_TRAINING">
-			<Text>Elite Sniper Training Project</Text>
+			<Text>Sniper Elite Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_ELITE_SNIPER_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the elite sniper unit: [COLOR_YIELD_GOLD]Elite Sniper[ENDCOLOR]. </Text>
@@ -185,7 +185,7 @@
 		
 
 		<Row Tag="TXT_KEY_PROJECT_ELITE_BATTLECRUISER">
-			<Text>Heavy Armored Battle Ship Project</Text>
+			<Text>Heavy Cruiser Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_ELITE_BATTLECRUISER_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the super battleship unit: [COLOR_YIELD_GOLD]Bismarck[ENDCOLOR]. </Text>
@@ -209,7 +209,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_SUPER_HEAVY_TANK">
-			<Text>Super-heavy Tank Project</Text>
+			<Text>Heavy Tank Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_SUPER_HEAVY_TANK_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the super-heavy tank unit: [COLOR_YIELD_GOLD]Panzer VIII Maus[ENDCOLOR]. </Text>
@@ -243,7 +243,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_BAZOOKA_TRAINING">
-			<Text>Tactical Nuclear Shell Project</Text>
+			<Text>Tactical Nuke Shell Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_BAZOOKA_TRAINING_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the prototype Tactical Nuclear Weapon: [COLOR_YIELD_GOLD]Nuclear Rocket Launcher[ENDCOLOR]. </Text>
@@ -284,7 +284,7 @@
 		</Row>
 
 		<Row Tag="TXT_KEY_PROJECT_UNDERWATER_CARRIER">
-			<Text>Prototype Underwater Carrier Project</Text>
+			<Text>Prototype Carrier Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_UNDERWATER_CARRIER_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the prototype underwater carrier unit: [COLOR_YIELD_GOLD]Hydra[ENDCOLOR]. </Text>
@@ -295,7 +295,7 @@
 		
 
 		<Row Tag="TXT_KEY_PROJECT_CRUSADER_ARTILLERY">
-			<Text>Next-Gen Howitzer Project</Text>
+			<Text>Advanced Howitzer Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_CRUSADER_ARTILLERY_HELP">
 			<Text>Only the [COLOR_POSITIVE_TEXT]First[ENDCOLOR] civilization finishing this project is allowed to build the prototype mobile artillery unit: [COLOR_YIELD_GOLD]XM2001 Crusader[ENDCOLOR]. </Text>
@@ -335,7 +335,7 @@
 
 
 		<Row Tag="TXT_KEY_PROJECT_WEISHI_ROCKETS">
-			<Text>Anti-ship MLRS Project</Text>
+			<Text>Anti-Ship MLRS Project</Text>
 		</Row>
 		<Row Tag="TXT_KEY_PROJECT_WEISHI_ROCKETS_HELP">
 			<Text>
