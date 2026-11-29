@@ -121,6 +121,7 @@ local m_AnimFade  = 1;             -- 0..1  (1 = fully opaque)
 -- Capture resting position AFTER the low-resolution adjustment above
 local m_BaseOffsetX, m_BaseOffsetY = Controls.MainFrame:GetOffsetVal();
 
+
 local function GetSlideDirection()
 	local side = kAnim.SlideFrom;
 	if side == "TOP" then return 0, -1;
@@ -268,34 +269,29 @@ local function CloseTopmost( bCancelConfirm )
 end
 
 function InputHandler( uiMsg, wParam, lParam )
-	if kLogInput then
-		print("LeagueOverview input: msg=" .. tostring(uiMsg) .. " w=" .. tostring(wParam) .. " l=" .. tostring(lParam));
-	end
+    if uiMsg == KeyEvents.KeyDown then
+        if wParam == Keys.VK_ESCAPE or wParam == Keys.VK_RETURN then
+            OnClose();
+            return true;
+        end
 
-	if uiMsg == KeyEvents.KeyDown then
-		if wParam == Keys.VK_ESCAPE or wParam == Keys.VK_RETURN then
-			CloseTopmost(false);
-			return true;
-		elseif wParam == kKeyXButton1 then
-			-- Mouse side button (Back), if the engine reports it as a key
-			CloseTopmost(true);
-			return true;
-		end
-	elseif uiMsg == kMouseRButtonUp then
-		-- Right click on empty space. Controls that handle right click themselves
-		-- (e.g. the vote up/down buttons) consume it before it reaches here.
-		CloseTopmost(true);
-		return true;
-	elseif uiMsg == kMouseXButtonUp then
-		-- Mouse side button (Back), if the engine reports it as a mouse event
-		CloseTopmost(true);
-		return true;
-	elseif uiMsg == kMouseRButtonDown then
-		-- Swallow the press so only the release triggers (and nothing leaks through)
-		return true;
-	end
+    -- right click closes the screen
+    elseif uiMsg == MouseEvents.RButtonUp then
+        OnClose();
+        return true;
+
+    -- mouse side button closes the screen
+    elseif uiMsg == 523 then   -- WM_XBUTTONDOWN
+        local xButton = math.floor( wParam / 65536 ) % 256   -- high word
+        if xButton == 0 then xButton = wParam end            -- fallback if already unpacked
+        if xButton == 1 then   -- same button as the other screens; use 1 for the other one
+            OnClose();
+            return true;
+        end
+    end
 end
 ContextPtr:SetInputHandler( InputHandler );
+
 
 function ShowHideHandler( bIsHide, bInitState )
 
