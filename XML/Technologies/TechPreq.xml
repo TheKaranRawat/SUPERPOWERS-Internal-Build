@@ -882,18 +882,7 @@
 			<TechType>TECH_MEMETICS</TechType>
 			<PrereqTech>TECH_ENVIRONMENTALISM</PrereqTech>
 		</Row>
-
-		<!---
-		<Row>
-			<TechType>TECH_MEMETICS</TechType>
-			<PrereqTech>TECH_NANOTECHNOLOGY</PrereqTech>
-		</Row>
 		
-		<Row>
-			<TechType>TECH_MEMETICS</TechType>
-			<PrereqTech>TECH_NANOTECHNOLOGY</PrereqTech>
-		</Row>
-		-->
 		<Row>
 			<TechType>TECH_GRID_COMPUTING</TechType>
 			<PrereqTech>TECH_ENVIRONMENTALISM</PrereqTech>

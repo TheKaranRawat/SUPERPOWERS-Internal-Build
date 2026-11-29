@@ -24,7 +24,7 @@
 				<Grid Anchor="C,C" Size="55,24" Offset="25,0" Padding="0,0" Texture="Blank.dds" />
                     <ShowOnMouseOver>
                         <AlphaAnim Anchor="C,C" Offset="1,0" Size="35,22" Pause="0" Cycle="Bounce" Speed="1" AlphaStart="2" AlphaEnd="1">
-                        <Grid  Anchor="C,C" Offset="1,0" Size="35,22" Offset="28,0" Padding="0,0" Style="Grid9FrameTurnsHL" />
+                        <Grid  Anchor="C,C" Offset="1,0" Size="35,22" Padding="0,0" Style="Grid9FrameTurnsHL" />
                     </AlphaAnim>
                 </ShowOnMouseOver>
 			
@@ -44,7 +44,7 @@
 						<Grid   Anchor="C,C" Size="55,24" Offset="25,0" Padding="0,0" Texture="Blank.dds" />
                     	<ShowOnMouseOver>
                         	<AlphaAnim Anchor="C,C" Offset="1,0" Size="35,22" Pause="0" Cycle="Bounce" Speed="1" AlphaStart="2" AlphaEnd="1">
-                        	    <Grid  Anchor="C,C" Offset="1,0" Size="35,22" Offset="28,0" Padding="0,0" Style="Grid9FrameTurnsHL" />
+                        	    <Grid  Anchor="C,C" Offset="1,0" Size="35,22" Padding="0,0" Style="Grid9FrameTurnsHL" />
                         	</AlphaAnim>
                     	</ShowOnMouseOver>
 

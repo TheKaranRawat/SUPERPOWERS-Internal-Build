@@ -136,7 +136,7 @@
 
 			<!-- Order Selection -->
       		<!-- horizontal selection for different categories/wonders/units/buildings/icon only no name-->
-			<Box  ID="SelectionScrollPanel"Anchor="L,B" Size="286,308" Color="0,0,0,60" >
+			<Box  ID="SelectionScrollPanel" Anchor="L,B" Size="286,308" Color="0,0,0,60" >
 
 				<!--
 				<ScrollBar ID="SelectionScrollBar" Style="VertSlider" Anchor="R,C" AnchorSide="O.I" Length="72" />
@@ -312,7 +312,7 @@
 						</ShowOnMouseOver>
 						<Label Anchor="C,C" String="TXT_KEY_CITYVIEW_FOCUS_RESET_TEXT" Font="TwCenMT16" TextAnchor="R,C" TextAnchorSide="O,O"/>
 					</Button>
-					<Box ID="ResetFooter"Anchor="L,B" Color="27.53.64.255" Size="254,2" />
+					<Box ID="ResetFooter" Anchor="L,B" Color="27.53.64.255" Size="254,2" />
 				</Stack>
         
 				<!-- Great People -->

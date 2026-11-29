@@ -179,7 +179,7 @@
 				[NEWLINE][ICON_BULLET][COLOR_NEGATIVE_TEXT]Social Stratification increases[ENDCOLOR] the [ICON_CULTURE]Culture cost for future Policies by +5%.
 				[NEWLINE][ICON_BULLET]Upgrade to [COLOR_POSITIVE_TEXT]Global City[ENDCOLOR] when the popluation reaches 80.</Text>
 		</Row>
-		<!--- 20% [ICON_FOOD]Growth and  -->
+		<!-- 20% [ICON_FOOD]Growth and  -->
 
 		<Row>
 			<Tag>TXT_KEY_BUILDING_CITY_SIZE_GLOBAL</Tag>

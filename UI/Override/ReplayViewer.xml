@@ -38,7 +38,7 @@
 	</Instance>
 
 	<Grid ID="FrontEndReplayViewer" Size="990,592" Anchor="C,C" Offset="0,20" Style="Grid9DetailFive140" ConsumeMouse="1" >
-		<!--Screen Title-- >
+		<!--Screen Title -->
 		<Label Anchor="C,T" String="TXT_KEY_REPLAY_TITLE" Offset="0,19" Font="TwCenMT20" Color0="30.50.80.255" Color1="133.184.186.255" Color2="133.184.186.255" FontStyle="SoftShadow" />
 		<!--Side treatments-->
 		<AlphaAnim Anchor="R,C" AnchorSide="O.O" Offset="-8,0" Size="16,32" TextureOffset="16.0" Texture="buttonsidesglow.dds" Pause="0" Cycle="Bounce" Speed="1" AlphaStart=".99" AlphaEnd=".25" Hidden="0"/>
