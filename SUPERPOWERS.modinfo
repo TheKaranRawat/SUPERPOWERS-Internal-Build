@@ -2562,6 +2562,9 @@
     <File md5="3209DABE4E516FC35EE41474FA565667" import="1">Modules/TradeRoutes/UI/InGame/Popups/TradeRouteOverview.xml</File>
     <File md5="D2ACBA38B9E881A58D09A5BE606A0729" import="0">Modules/TradeRoutes/XML/UITradeRoutesEnhancements.xml</File>
     
+    <File md5="02F0EBA99C0166352A835C209A193C6A" import="0">Modules/AISTFU/DiplomacyNoPointlessDialogs.xml</File>
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/AISTFU/DiplomacyNoExpansionDialogs.xml</File>
+
   </Files>
   <Actions>
 	
@@ -2826,6 +2829,9 @@
       <UpdateDatabase>Modules/CrisisColdWar/CrisisColdWar_Text.xml</UpdateDatabase>  
 
       <UpdateDatabase>Modules/TradeRoutes/XML/UITradeRoutesEnhancements.xml</UpdateDatabase>
+      <UpdateDatabase>Modules/AISTFU/DiplomacyNoPointlessDialogs.xml</UpdateDatabase>
+      <UpdateDatabase>Modules/AISTFU/DiplomacyNoExpansionDialogs.xml</UpdateDatabase>
+      
       
 
     </OnModActivated>	
