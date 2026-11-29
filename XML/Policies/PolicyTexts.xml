@@ -383,7 +383,7 @@
 		<Row Tag="TXT_KEY_POLICY_MASTERY_HELP">
 			<Text>
 			[COLOR_POSITIVE_TEXT]Mastery of Nature[ENDCOLOR]
-			[NEWLINE]+100% [ICON_WORKER] work rate for Workers.
+			[NEWLINE]+100% [ICON_WORKER] tile improvement rate in cities.
 			[NEWLINE]+2 [ICON_ARROW_RIGHT] Movement for Embarked Units.
 			</Text>
 		</Row>
