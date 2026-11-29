@@ -717,7 +717,7 @@
 			<IconAtlas>SPUNITS02_ATLAS</IconAtlas>
 			<PortraitIndex>26</PortraitIndex>
 			<MoveRate>AIR_REBASE</MoveRate>
-			<ExtraMaintenanceCost>70</ExtraMaintenanceCost>
+			<ExtraMaintenanceCost>300</ExtraMaintenanceCost>
 		</Row>
 
 
