@@ -15,7 +15,12 @@
 			<Where Name="AI_SMART_V3"/>
 			<Set Value="1"/>
 		</Update>
-
+		
+		<Update>
+			<Where Name="DIPLOMACY_BY_NUMBERS"/>
+			<Set Value="1"/>
+		</Update>
+		
 		<Update>
 			<Where Name="EVENTS_NUCLEAR_DETONATION"/>
 			<Set Value="1"/>
