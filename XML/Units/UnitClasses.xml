@@ -12,7 +12,7 @@
 			<Type>UNITCLASS_SETTLER</Type>
 			<Description>TXT_KEY_UNIT_SETTLER</Description>
 			<DefaultUnit>UNIT_SETTLER</DefaultUnit>
-			<MaxPlayerInstances>3</MaxPlayerInstances>
+			<MaxPlayerInstances>2</MaxPlayerInstances>
 		</Row>
 		<Row>
 			<Type>UNITCLASS_WORKER</Type>
