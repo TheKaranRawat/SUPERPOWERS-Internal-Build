@@ -73,12 +73,12 @@
 
 		<Update>
 			<Where Name="GREAT_PERSON_THRESHOLD_BASE"/>
-			<Set Value="100"/>
+			<Set Value="200"/>
 		</Update>
 
 		<Update>
 			<Where Name="GREAT_PERSON_THRESHOLD_INCREASE"/>
-			<Set Value="200"/>
+			<Set Value="400"/>
 		</Update>
 			
 		<!--Global Units per Plot and City Range 4 -->
@@ -197,7 +197,7 @@
 			<Where Name="NONCOMBAT_UNIT_RANGED_DAMAGE" />
 		</Update>
 		<Update>
-			<Set Value="2"/>
+			<Set Value="4"/>
 			<Where Name="HAPPINESS_PER_EXTRA_LUXURY" />
 		</Update>
 		
@@ -366,7 +366,7 @@
 		</Update>
 
 		<Update>
-			<Set Value="-100"/>
+			<Set Value="-50"/>
 			<Where Name="SUPER_UNHAPPY_THRESHOLD" />
 		</Update>
 
@@ -628,7 +628,7 @@
 		<!-- Unit/Combat Defines -->
 	
 		<Update>
-			<Set Value="450"/>
+			<Set Value="400"/>
 			<Where Name="MAX_CITY_HIT_POINTS" />
 		</Update>
 
@@ -859,11 +859,11 @@
 		<!--International Trade-->
 
 		<Update>
-			<Set Value="100"/>
+			<Set Value="80"/>
 			<Where Name="INTERNATIONAL_TRADE_BASE" />
 		</Update>
 		<Update>
-			<Set Value="50"/>
+			<Set Value="40"/>
 			<Where Name="INTERNATIONAL_TRADE_CITY_GPT_DIVISOR" />
 		</Update>
 
