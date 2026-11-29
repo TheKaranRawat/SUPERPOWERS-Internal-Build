@@ -69,7 +69,7 @@ local CONFIG = {
 
 	-- How often the expensive unit scan runs. Opening the popup never scans;
 	-- it shows the last snapshot (the footer says which turn it is from).
-	SCAN_INTERVAL_TURNS = 3,
+	SCAN_INTERVAL_TURNS = 5,
 
 	-- Ranking score = Military Might + (nukes * NUKE_WEIGHT)
 	NUKE_WEIGHT = 50,
@@ -92,13 +92,13 @@ local TEXT = {
 	TOOLTIP_HINT = "Click to view the global power rankings.",
 
 	-- %s = top power, %s = second power, %d = their combined warheads (HOT only)
-	DESC_HOT        = "[COLOR_NEGATIVE_TEXT]The Cold War has turned hot![ENDCOLOR] %s and %s are at war, and together they hold %d nuclear warheads. Nuclear war is imminent.",
-	DESC_HOT_NONUKE = "[COLOR_NEGATIVE_TEXT]The Cold War has turned hot![ENDCOLOR] %s and %s are at war, each racing to build the bomb. Nuclear war is imminent.",
-	DESC_PROXY      = "%s and %s eye each other across a nuclear divide, and their rivalry is bleeding into proxy wars around the globe. One miscalculation could end it all.",
-	DESC_MAD        = "A tense standoff grips the world. %s and %s each wield enough firepower to destroy the other, and only the fear of mutual destruction keeps the peace.",
+	DESC_HOT        = "[COLOR_NEGATIVE_TEXT]The Cold War has turned hot![ENDCOLOR] %s and %s are at war. Seizing any cities will trigger a nuclear response.",
+	DESC_HOT_NONUKE = "[COLOR_NEGATIVE_TEXT]The Cold War has turned hot![ENDCOLOR] %s and %s are at war. Seizing any cities will trigger a nuclear response.",
+	DESC_PROXY      = "%s and %s eye each other across the nuclear divide as their rivalries bleed into proxy wars around the globe. One miscalculation could end it all.",
+	DESC_MAD        = "A tense standoff grips the world. %s and %s each wield enough firepower to destroy the other, only the fear of mutual destruction keeps the peace.",
 	DESC_MONOPOLY   = "%s alone holds the bomb, and %s will stop at nothing to close the gap. The balance of terror is dangerously uneven.",
-	DESC_RACE       = "The Manhattan Project is complete and the arms race has begun. %s and %s lead the world in military power, each racing to build the arsenal that will decide the age.",
-	DESC_ALONE      = "Only one superpower remains. The world waits to see what it does with its strength.",
+	DESC_RACE       = "The Manhattan Project is complete and the nuclear arms race has begun. %s and %s lead the world in military power, each racing to build the arsenal that will decide history.",
+	DESC_ALONE      = "Only one SUPERPOWER remains. Will the world ever live under a free sky?",
 
 	SUPERPOWER = "[COLOR_YELLOW]SUPERPOWER[ENDCOLOR]",
 	OTHERS     = "OTHER NATIONS",
