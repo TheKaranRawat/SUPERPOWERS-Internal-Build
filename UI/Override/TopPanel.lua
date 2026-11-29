@@ -737,8 +737,17 @@ if IsCiv5 then
 		-- Trade routes
 		Controls.InternationalTradeRoutes:SetHide(false)
 		-- graph trade
-		Controls.InternationalTradeRoutes:RegisterCallback( Mouse.eLClick, OpenGraph( 1 ) )
-		Controls.InternationalTradeRoutes:RegisterCallback( eRClick, function() SearchForPediaEntry( "TXT_KEY_TRADE_ROUTES_HEADING2_TITLE" ) end )	-- TXT_KEY_TRADE_ROUTES_HEADING2_TITLE
+		function OnTradeRoutesClicked()
+			Events.SerialEventGameMessagePopup({
+				Type  = ButtonPopupTypes.BUTTONPOPUP_TRADE_ROUTE_OVERVIEW,
+				Data1 = 1,  -- 1 = toggle: clicking again closes it
+				Data2 = 1,  -- tab: 1 = Your routes, 2 = Available, 3 = Routes with you
+			});
+		end
+
+		Controls.InternationalTradeRoutes:RegisterCallback( Mouse.eLClick, OnTradeRoutesClicked )
+		Controls.InternationalTradeRoutes:RegisterCallback( eRClick, OpenGraph( 1 ) )
+		--Controls.InternationalTradeRoutes:RegisterCallback( eRClick, function() SearchForPediaEntry( "TXT_KEY_TRADE_ROUTES_HEADING2_TITLE" ) end )	-- TXT_KEY_TRADE_ROUTES_HEADING2_TITLE
 	end
 else
 	Controls.HealthString:RegisterCallback( eLClick, function() GamePopup( ButtonPopupTypes.BUTTONPOPUP_ECONOMIC_OVERVIEW, 2 ) end )

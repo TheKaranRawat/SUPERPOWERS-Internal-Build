@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Mod id="4b883580-a520-449f-94db-7425bd1f637d" version="1">
   <Properties>
-    <Name>SUPERPOWERS: Internal Build</Name>
+    <Name>SUPERPOWERS</Name>
     <Stability>Beta</Stability>
     <Teaser>Forge your path through history, and rise to earn the title of SUPERPOWER.</Teaser>
     <Description>SUPERPOWERS
@@ -2553,6 +2553,14 @@
     <File md5="2D9B3D3A417BA0E57F83769A16956A8D" import="0">Modules/AutoCityProduction/AutoCityProduction.xml</File>
     <File md5="52B7B6764E9D0A6FB9CF03975398014F" import="0">Modules/AINukesStrike/AINukesStrike.lua</File>
     <File md5="4C879122151366BCA9DDE7B56CC1EE3B" import="0">Modules/AIRefugees/AIRefugees.lua</File>
+
+    <File md5="F1499C256113C941ACE1032188BFAF7D" import="1">Modules/TradeRoutes/UI/InGame/Popups/ChooseInternationalTradeRoutePopup.lua</File>
+    <File md5="BBBE65A425660A75799D201298A795DC" import="1">Modules/TradeRoutes/UI/InGame/Popups/ChooseInternationalTradeRoutePopup.xml</File>
+    <File md5="507FA8A8ED26BEDDAC035744C9F2FBCD" import="1">Modules/TradeRoutes/UI/InGame/Popups/ChooseTradeUnitNewHome.lua</File>
+    <File md5="BD9B995CADF4C24C8DB41AD7FE7CB22F" import="1">Modules/TradeRoutes/UI/InGame/Popups/ChooseTradeUnitNewHome.xml</File>
+    <File md5="23E7389D9DEE8336D9E3ADA8159C3F6F" import="1">Modules/TradeRoutes/UI/InGame/Popups/TradeRouteOverview.lua</File>
+    <File md5="3209DABE4E516FC35EE41474FA565667" import="1">Modules/TradeRoutes/UI/InGame/Popups/TradeRouteOverview.xml</File>
+    <File md5="D2ACBA38B9E881A58D09A5BE606A0729" import="0">Modules/TradeRoutes/XML/UITradeRoutesEnhancements.xml</File>
     
   </Files>
   <Actions>
@@ -2816,6 +2824,9 @@
       <UpdateDatabase>Modules/EnemyPromotion/EnemyPromotion.xml</UpdateDatabase>
       <UpdateDatabase>Modules/CSAirbases/XML/GlobalCityStateAirbases.xml</UpdateDatabase>
       <UpdateDatabase>Modules/CrisisColdWar/CrisisColdWar_Text.xml</UpdateDatabase>  
+
+      <UpdateDatabase>Modules/TradeRoutes/XML/UITradeRoutesEnhancements.xml</UpdateDatabase>
+      
 
     </OnModActivated>	
   </Actions>
