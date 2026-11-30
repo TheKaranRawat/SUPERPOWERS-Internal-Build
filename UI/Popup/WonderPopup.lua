@@ -108,9 +108,17 @@ Events.SerialEventGameMessagePopup.Add( OnPopup );
 local m_fFadeOutStart = m_fFadeInSeconds + m_fHoldSeconds;
 local m_bHoldApplied = false;   -- true once the fully-visible state has been applied
 local m_bZoomDone = false;      -- true once the splash is back at its original size
+local m_bClosing = false;       -- true while a user-requested fade-out is playing
+local m_fCloseTime = 0;         -- time elapsed since the close was requested
+local m_fCloseStartAlpha = 1;   -- alpha at the moment the close was requested
+local m_fCloseStartOffset = 0;  -- slide offset at the moment the close was requested
+local m_fCurAlpha = 0;          -- last applied alpha
+local m_fCurOffset = 0;         -- last applied offset
 local MAX_FRAME_DT = 0.1;       -- ignore lag spikes so the animation never "jumps"
 
 local function ApplyPopupState( fAlpha, fOffsetY )
+    m_fCurAlpha = fAlpha;
+    m_fCurOffset = fOffsetY;
     local container = Controls.PopupContainer;
     container:SetAlpha( fAlpha );
     container:SetOffsetVal( 0, fOffsetY );
@@ -136,9 +144,28 @@ local function ResetAnimation()
     m_fPct = 0;
     m_bHoldApplied = false;
     m_bZoomDone = false;
+    m_bClosing = false;
+    m_fCloseTime = 0;
     ApplyPopupState( 0, m_fSlideDistance );
     UpdateSplashZoom();
     ContextPtr:SetUpdate( OnUpdate );
+end
+
+----------------------------------------------------------------
+-- Request a close with the fade/slide-out animation
+----------------------------------------------------------------
+function RequestClose()
+    if( ContextPtr:IsHidden() ) then
+        return;
+    end
+    if( m_bClosing ) then
+        return;   -- already fading out; ignore repeated clicks
+    end
+    m_bClosing = true;
+    m_fCloseTime = 0;
+    m_fCloseStartAlpha = m_fCurAlpha;
+    m_fCloseStartOffset = m_fCurOffset;
+    ContextPtr:SetUpdate( OnUpdate );   -- make sure updates are running
 end
 
 ----------------------------------------------------------------
@@ -147,6 +174,23 @@ function OnUpdate( fDTime )
     if( fDTime > MAX_FRAME_DT ) then
         fDTime = MAX_FRAME_DT;
     end
+
+    -- User-requested close: fade/slide out from wherever we currently are
+    if( m_bClosing ) then
+        m_fCloseTime = m_fCloseTime + fDTime;
+        local p = m_fCloseTime / m_fFadeOutSeconds;
+        if( p >= 1 ) then
+            ContextPtr:ClearUpdate();
+            OnClose();
+            return;
+        end
+        local e = p * p;   -- ease-in, same as the natural fade-out
+        local fAlpha = m_fCloseStartAlpha * (1 - e);
+        local fOffset = m_fCloseStartOffset + (m_fSlideDistance - m_fCloseStartOffset) * e;
+        ApplyPopupState( fAlpha, fOffset );
+        return;
+    end
+
     m_fTime = m_fTime + fDTime;
     m_fPct = m_fTime / m_fAnimSeconds;
 
@@ -179,6 +223,8 @@ end
 
 
 -------------------------------------------------------------------------------
+-- Actual close (no animation): only called when the animation is finished,
+-- or when the active player changes
 -------------------------------------------------------------------------------
 function OnClose()
     ContextPtr:ClearUpdate();
@@ -186,7 +232,7 @@ function OnClose()
         UIManager:DequeuePopup( ContextPtr );
     end
 end
-Controls.CloseButton:RegisterCallback( Mouse.eLClick, OnClose);
+Controls.CloseButton:RegisterCallback( Mouse.eLClick, RequestClose );
 
 
 -------------------------------------------------------------------------------
@@ -195,13 +241,13 @@ Controls.CloseButton:RegisterCallback( Mouse.eLClick, OnClose);
 function InputHandler( uiMsg, wParam, lParam )
     if uiMsg == KeyEvents.KeyDown then
         if wParam == Keys.VK_ESCAPE or wParam == Keys.VK_RETURN then
-            OnClose();
+            RequestClose();
             return true;
         end
 
     -- right click closes the screen
     elseif uiMsg == MouseEvents.RButtonUp then
-        OnClose();
+        RequestClose();
         return true;
 
     -- mouse side button closes the screen
@@ -209,7 +255,7 @@ function InputHandler( uiMsg, wParam, lParam )
         local xButton = math.floor( wParam / 65536 ) % 256   -- high word
         if xButton == 0 then xButton = wParam end            -- fallback if already unpacked
         if xButton == 1 then   -- same button as the other screens; use 1 for the other one
-            OnClose();
+            RequestClose();
             return true;
         end
     end
@@ -238,6 +284,7 @@ function ShowHideHandler( bIsHide, bInitState )
             UI.decTurnTimerSemaphore();
             Events.SerialEventGameMessagePopupProcessed.CallImmediate(ButtonPopupTypes.BUTTONPOPUP_WONDER_COMPLETED_ACTIVE_PLAYER, 0);
             ContextPtr:ClearUpdate();
+            m_bClosing = false;
             ApplyPopupState( 0, m_fSlideDistance );  -- no flash of the old popup next time
         end
     end
