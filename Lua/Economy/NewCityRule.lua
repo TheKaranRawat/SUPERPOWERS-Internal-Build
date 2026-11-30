@@ -261,30 +261,46 @@ end
 -- feedback (count oscillating turn to turn). If it only gives culture/science
 -- this is fine. Identical on every client, so it is a balance issue, not a desync.
 --==========================================================================================
+local GERMAN_BUILDING = GameInfoTypes["BUILDING_TB_CONVERTS_LAND_BARBARIANS"]
+
 local function ProcessCity(city, ctx)
-	-- Stale capital-only buildings (old capital after a capture/move, lost policy)
-	if ctx.clearCapitalOnly and city:GetID() ~= ctx.capitalID then
-		SetBuilding(city, bFaithPolitics, 0)
-		SetBuilding(city, bTradeToScience, 0)
-		SetBuilding(city, bArtOfWar, 0)
-	end
+    -- Germany's UA first, using the same calls as the old working script
+    if ctx.isGermany then
+        if GERMAN_BUILDING == nil then
+            print("GERMANY UA ERROR: BUILDING_TB_CONVERTS_LAND_BARBARIANS not found in GameInfoTypes")
+        else
+            local prod = city:GetYieldRate(YieldTypes.YIELD_PRODUCTION)
+            local rate = math.floor(prod / 50)
+            if rate < 0 then rate = 0 end
 
-	if ctx.isGermany then
-		local rate = math.floor(city:GetYieldRate(YIELD_PRODUCTION) / 50)
-		if rate < 0 then rate = 0 end
-		SetBuilding(city, bGermanProd, rate)
-		dprint("German city", city:GetName(), "rate", rate)
-	end
+            city:SetNumRealBuilding(GERMAN_BUILDING, 0)
+            if rate >= 1 then
+                city:SetNumRealBuilding(GERMAN_BUILDING, rate)
+            end
 
-	local pop = city:GetPopulation()
-	if pop >= 1 then
-		CitySetSize(city, pop, ctx)
-	end
+            print("German city: " .. city:GetName() .. " prod: " .. prod ..
+                  " rate: " .. rate ..
+                  " built: " .. city:GetNumRealBuilding(GERMAN_BUILDING))
+        end
+    end
 
-	if ctx.distanceEachTurn then
-		SafeSetCityLevelByDistance(ctx.player, city)
-	end
+    -- Stale capital-only buildings
+    if ctx.clearCapitalOnly and city:GetID() ~= ctx.capitalID then
+        SetBuilding(city, bFaithPolitics, 0)
+        SetBuilding(city, bTradeToScience, 0)
+        SetBuilding(city, bArtOfWar, 0)
+    end
+
+    local pop = city:GetPopulation()
+    if pop >= 1 then
+        CitySetSize(city, pop, ctx)
+    end
+
+    if ctx.distanceEachTurn then
+        SafeSetCityLevelByDistance(ctx.player, city)
+    end
 end
+
 
 --==========================================================================================
 -- Single PlayerDoTurn handler
