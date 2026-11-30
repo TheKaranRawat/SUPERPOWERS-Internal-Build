@@ -150,12 +150,13 @@
 					<Button ID="CivilianButton" Anchor="L,T" Size="272,27" Offset="1,0" Color="0,0,0,120" ToolTip="TXT_KEY_CIV_BUTTON" >
 						<Label Anchor="L,C" Offset="40,-1" Font="TwCenMT18" String="CIVILIAN UNITS" />
 						
-							<Image
+						<Image
 						ID="ProdBoxIcon"
 						Anchor="R,C"
 						Offset="-20,-4"
 						Size="32,32"
 						Texture="HelpButton_32.dds"
+						Color="255,255,255,180"
 						ConsumeMouseOver="1"
 						ToolTip="TXT_KEY_BLACK_TOOLTIP_ICON" />
 	
