@@ -5905,101 +5905,18 @@
 		<Row Tag="TXT_KEY_UNIT_HELP_REFUGEE">
 			<Text>[ICON_WONDER] Refugee's leave a city that has been under siege for at least two turns. Two citizens will immediately leave the city for the nearest safe city where they will join it.</Text>
 		</Row>
+
+		<Row Tag="TXT_KEY_BLACK_TOOLTIP_ICON">
+            <Text>[ICON_BULLET]LMB adds item to the queue
+			[NEWLINE][ICON_BULLET]Shift+LMB adds at queue front
+			[NEWLINE][ICON_BULLET]RMB[ICON_INVEST]purchases item (except military)
+			[NEWLINE][ICON_BULLET]Ctrl+RMB opens the [ICON_MISSIONARY]Civpedia
+			[NEWLINE][ICON_BULLET]Drag items in the queue to move
+			[NEWLINE][ICON_BULLET]RMB items in the queue to remove
+			[NEWLINE][ICON_BULLET][COLOR_NEGATIVE_TEXT][ICON_WAR]Military Units cannot be purchased[ENDCOLOR]
+			</Text>
+        </Row>
 		
-
-
-		<!--
-		<Row Tag="TXT_KEY_UNIT_FW_NANOHIVE">
-			<Text>Nanohive</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_NANOHIVE_TEXT">
-			<Text>The development of nanomachines, particularly nanoassemblers and nanodisassemblers, inevitably resulted in a search to weaponize these devices and utilize them for military purposes. While some success was had with short-lived nanoswarms delivered as missile payloads, most nanoswarms had difficulty surviving extended periods in battlefield conditions. Eventually, the idea of using autonomous carriers, termed "nanohives", to deliver swarms of nanomachines to the battlefield was conceived. Using sophisticated low-altitude hovering technology, these nanohives were able to traverse nearly any terrain to bring nanoswarms to the front. With proper programming, nanoswarms could be assigned to both heal friendly units, as well as attack enemy units, slowly but inexorably dissolving targets away as they were disassembled on a molecular level.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_NANOHIVE_STRATEGY">
-			<Text>The Nanohive is a futuristic unit that heals friendly units while damaging enemy units within two tiles of it each turn.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_NANOHIVE_HELP">
-			<Text>The Nanohive is a futuristic unit that heals friendly units while damaging enemy units within two tiles of it each turn.</Text>
-		</Row>
-		
-
-		<Row Tag="TXT_KEY_UNIT_FW_NEXUS">
-			<Text>Nexus</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_NEXUS_TEXT">
-			<Text>The ultimate expression of cybernetic warfare, the Nexus is an advanced command and support platform designed to provide support to units in the field. Utilizing the latest advancements in smart materials and power plants, the Nexus is actually a flying fortress, utilizing sophisticated engines to keep it constantly hovering in the air. This gives it unparalleled mobility, allowing it to support units wherever it is necessary. It carries onboard nanohives to provide immediate repairs and healing to damaged units, as well as a centralized command node that constantly analyzes the immediate battlespace, in order to provide up-to-the-second updates to nearby troops, allowing them to prepare for any enemy attacks or exploit enemy weaknesses. It also carries a battery of railguns and missiles for tactical support, and many have been configured to also carry drone aircraft to provide fire support over greater distances.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_NEXUS_STRATEGY">
-			<Text>The Nanohive is a futuristic unit that heals friendly units while damaging enemy units adjacent to it each turn.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_NEXUS_HELP">
-			<Text>Futuristic support unit that heals friendly units while damaging enemy units adjacent to it each turn, and can carry up to 4 Aircraft.</Text>
-		</Row>
-		-->
-
-		<!--
-		<Row Tag="TXT_KEY_UNIT_FW_SPEC_FORCES">
-			<Text>Special Forces</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_HELP_FW_SPEC_FORCES">
-			<Text>Late-game Infantry unit designed for rapid, powerful amphibious attacks.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_SPEC_FORCES_STRATEGY">
-			<Text>Special Forces are an Information-Era upgrade for the Marine. Slightly weaker than Mechanized Infantry, it gains a large boost to movement when moving through Coast tiles, is stronger while embarked, and receives a 20% Combat Bonus when attacking from Coast. However, it gains no defensive bonuses from terrain, so stay on the move!</Text>
-		</Row>
-		<Row Tag="TXT_KEY_CIV5_FW_SPEC_FORCES_TEXT">
-			<Text>Special Forces, or Special Operations Forces, are military units trained to preform unconventional missions. The elite of the elite, these units specialize in many fields, including amphibious assaults, airborne operations, counter-terrorism, espionage, sabotage, assassination, rescue, and all-around unconventional warfare. Special Forces, as they would now be recognized, emerged in the 20th century, with the outbreak of the Second World War. In 1940, the British Commandos were formed after prime minister Winston Churchill called for "specially trained troops of the hunter class, who can develop a reign of terror down the enemy coast." Today, almost a necessity for any civilization seeking military power, these units have changed wildly over the years. They've adapted and continue to adapt to the ever-changing face of warfare, proving their worth more than ever. </Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_AIRBORNE_FORCES">
-			<Text>Airborne Forces</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_HELP_FW_AIRBORNE_FORCES">
-			<Text>Strong infantry Unit capable of paradropping up to 5 tiles from friendly territory. Paratrooper can also move and pillage after paradropping, but cannot enter combat until the following turn.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_AIRBORNE_FORCES_STRATEGY">
-			<Text>The Paratrooper is a late-game infantryman. It is about as strong mechanized infantry unit; however, it can parachute up to 5 tiles away (when starting in friendly territory). This allows the airborne forces to literally jump over enemy positions and destroy road networks, pillage vital resources and so forth, wrecking havoc behind his lines. The Airborne Forces are at great risk when on such missions, so make sure the target is worth it!</Text>
-		</Row>
-		<Row Tag="TXT_KEY_CIV5_FW_AIRBORNE_FORCES_TEXT">
-			<Text>Airborne forces are military units, usually light infantry, set up to be moved by aircraft and "dropped" into battle, typically by parachute. Thus, they can be placed behind enemy lines, and have the capability to deploy almost anywhere with little warning. The formations are limited only by the number and size of their aircraft, so given enough capacity a huge force can appear "out of nowhere" in minutes, an action referred to as vertical envelopment.</Text>
-		</Row>
-
-		<Row Tag="TXT_KEY_UNIT_FW_TREX">
-			<Text>Tyrannosaurus Rex</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_TREX_TEXT">
-			<Text>One of the most iconic of the dinosaurs, it was inevitable that efforts would be made to resurrect the Tyrannosaurus Rex. Benefiting from genetic manipulation, the Tyrannosaurus Rex of Jurassic Park is powerful and fast, but its strength has made it difficult to deal with any animals that escape.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_TREX_STRATEGY">
-			<Text>A dinosaur unit that escaped from Jurassic Park.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_TREX_HELP">
-			<Text>A dinosaur unit that escaped from Jurassic Park.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_TRICERATOPS">
-			<Text>Triceratops</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_TRICERATOPS_TEXT">
-			<Text>An iconic plant-eating dinosaur, the Triceratops is slow-moving, but its hide and bony plates give it immense protection. Some animals have escaped from their captivity, and have required anti-tank weapons to be brought down.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_TRICERATOPS_STRATEGY">
-			<Text>A dinosaur unit that escaped from Jurassic Park.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_TRICERATOPS_HELP">
-			<Text>A dinosaur unit that escaped from Jurassic Park.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_RAPTOR">
-			<Text>Velociraptor</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_RAPTOR_TEXT">
-			<Text>One of the most frightening of the genetically re-engineered dinosaurs of Jurassic Park, Velociraptors are quite intelligent and frequently try to find ways to escape captivity. While not as strong as the T-Rex and not as tough as a Triceratops, they are extremely fast and can be difficult to hunt down once they've escaped.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_RAPTOR_STRATEGY">
-			<Text>A dinosaur unit that escaped from Jurassic Park.</Text>
-		</Row>
-		<Row Tag="TXT_KEY_UNIT_FW_RAPTOR_HELP">
-			<Text>A dinosaur unit that escaped from Jurassic Park.</Text>
-		</Row>
-		-->
 
 </Language_en_US>
 
