@@ -65,9 +65,29 @@ function OnSetCivNames()
 end
 Controls.EditButton:RegisterCallback( Mouse.eLClick, OnSetCivNames );
 
+--[[ SET CITY STATES CONFIG ]]
+local CityStatesBySize = {
+	WORLDSIZE_DUEL     = 2,
+	WORLDSIZE_TINY     = 3,
+	WORLDSIZE_SMALL    = 4,
+	WORLDSIZE_STANDARD = 6,
+	WORLDSIZE_LARGE    = 7,
+	WORLDSIZE_HUGE     = 8,
+};
 
+local lastWorldSize = nil;
 
+function ApplyPresetCityStates()
+	if PreGame.IsRandomWorldSize() then return; end
+	local size = PreGame.GetWorldSize();
+	if size == lastWorldSize then return; end  -- only when the size changed
+	lastWorldSize = size;
 
+	local info = GameInfo.Worlds[size];
+	if info and CityStatesBySize[info.Type] then
+		PreGame.SetNumMinorCivs(CityStatesBySize[info.Type]);
+	end
+end
 
 ------------------SP Open Civilopedia---------------
 
@@ -318,6 +338,7 @@ end
 function SetMapSizeForScript()
 	Controls.MapSizeButton:SetHide(false);
 	Controls.MapSizeButton:SetDisabled(false);
+	ApplyPresetCityStates();   -- CITY STATE NUMBER
 	if( not PreGame.IsRandomWorldSize() ) then
 		local info = GameInfo.Worlds[ PreGame.GetWorldSize() ];
 		if ( info ~= nil ) then

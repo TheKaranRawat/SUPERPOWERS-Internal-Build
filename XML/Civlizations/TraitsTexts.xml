@@ -1331,6 +1331,26 @@
 			<Text>They have closed their borders to us.</Text>
 		</Row>
 
+		<!-- WORLD SIZE TAGS -->
+		<Replace Tag="TXT_KEY_WORLD_DUEL_HELP">
+			<Text>2 players with 2 City States.</Text>
+		</Replace>
+		<Replace Tag="TXT_KEY_WORLD_TINY_HELP">
+			<Text>4 players with 3 City States.</Text>
+		</Replace>
+		<Replace Tag="TXT_KEY_WORLD_SMALL_HELP">
+			<Text>6 players with 4 City States.</Text>
+		</Replace>
+		<Replace Tag="TXT_KEY_WORLD_STANDARD_HELP">
+			<Text>8 players with 6 City States.</Text>
+		</Replace>
+		<Replace Tag="TXT_KEY_WORLD_LARGE_HELP">
+			<Text>0 players with 7 City States.</Text>
+		</Replace>
+		<Replace Tag="TXT_KEY_WORLD_HUGE_HELP">
+			<Text>10 players with 8 City States.</Text>
+		</Replace>
+
 
 
 
