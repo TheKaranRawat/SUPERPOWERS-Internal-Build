@@ -39,8 +39,8 @@ local CONFIG = {
 	-- Threshold = BaseThreshold + (number of cities * UnitsPerCity),
 	-- rounded up, then clamped to Min/Max.
 	BaseThreshold = 0,
-	UnitsPerCity  = 2,
-	MinThreshold  = 2,
+	UnitsPerCity  = 1,
+	MinThreshold  = 5,
 	MaxThreshold  = 20,
 
 	-- How many of each type to grant per check while below the threshold.

@@ -32,7 +32,7 @@ local CONFIG = {
 	-- rounded, then clamped to Min/Max.
 	BaseThreshold   = 0,
 	AircraftPerCity = 2,
-	MinThreshold    = 2,
+	MinThreshold    = 4,
 	MaxThreshold    = 16,
 
 	-- true  : never grant past the threshold (grants are trimmed to fit)

@@ -2565,6 +2565,10 @@
     <File md5="02F0EBA99C0166352A835C209A193C6A" import="0">Modules/AISTFU/DiplomacyNoPointlessDialogs.xml</File>
     <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/AISTFU/DiplomacyNoExpansionDialogs.xml</File>
 
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/AIUnitAir/AIUnitAir.lua</File>
+
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/AIUnitSea/AIUnitSea.lua</File>
+
   </Files>
   <Actions>
 	
@@ -2929,6 +2933,16 @@
     <EntryPoint type="InGameUIAddin" file="Modules/AIRefugees/AIRefugees.lua">
       <Name>AIRefugees</Name>
       <Description>AI Refugees</Description>
+    </EntryPoint>
+
+     <EntryPoint type="InGameUIAddin" file="Modules/AIUnitAir/AIUnitAir.lua">
+      <Name>AIUnitAir</Name>
+      <Description>AI Air Unit Script</Description>
+    </EntryPoint>
+
+     <EntryPoint type="InGameUIAddin" file="Modules/AIUnitSea/AIUnitSea.lua">
+      <Name>AIUnitSea</Name>
+      <Description>AI Sea Unit Script</Description>
     </EntryPoint>
 	
 	<!-- END MODULE -->
