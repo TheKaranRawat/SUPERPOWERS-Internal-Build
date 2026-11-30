@@ -2,28 +2,7 @@
 <!-- Created by ModBuddy on 2/3/2014 4:22:45 PM -->
 <GameData>
 	<IconTextureAtlases>
-
-		<!-- policy art defines -->
-
-		<!-- 
-
-		0 1 2 3 4
-
-		_PROSPERITY	
-		JFD_INDUSTRY_POLICY_ATLAS 
-		JFD_INDUSTRY_POLICY_A_ATLAS
-		2
-		
-		_HARMONY
-		JFD_CONSERVATION_POLICY_ATLAS
-		JFD_CONSERVATION_POLICY_A_ATLAS
-		
-		_DOMINATION
-		JFD_INTRIGUE_POLICY_ATLAS
-		JFD_INTRIGUE_POLICY_A_ATLAS
-
-		-->
-
+	
 		<Row>
 			<Atlas>UNIT_FLAG_ITG_EXTRA_1_ATLAS</Atlas>
 			<IconSize>32</IconSize>
