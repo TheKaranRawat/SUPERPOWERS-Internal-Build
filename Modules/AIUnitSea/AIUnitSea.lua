@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- AINavalReinforcements.lua  (v3 - unit class based, automatic upgrades,
+-- AINavalReinforcements.lua  (v3.1 - unit class based, automatic upgrades,
 --                              resource requirements)
 -- Grants AI civs naval units (Capital ship / Escort / Carrier) in their
 -- capital (or largest coastal city) once a tech is known, topping them up
@@ -18,6 +18,10 @@
 -- strategic resources it needs (e.g. uranium for nuclear carriers). The
 -- requirements are read from the database. Optionally falls back to the newest
 -- older tier the civ can afford.
+--
+-- v3.1 FIX: the legacy Units.ResourceType column does not exist in every
+-- ruleset, and indexing a missing column throws "Cannot find key". That
+-- access is now wrapped in pcall, so it is used only where the column exists.
 --
 -- Multiplayer safe : no UI calls, no randomness, no stored gameplay state.
 --                    Only runs for AI players inside GameEvents.PlayerDoTurn
@@ -312,6 +316,8 @@ local function GetUnitResourceReqs(unitID)
 	local info = GameInfo.Units[unitID]
 	if info ~= nil then
 		local seen = {}
+
+		-- Standard source: Unit_ResourceQuantityRequirements (UnitType, ResourceType, Cost).
 		if GameInfo.Unit_ResourceQuantityRequirements ~= nil then
 			for row in GameInfo.Unit_ResourceQuantityRequirements{ UnitType = info.Type } do
 				local resID = GameInfoTypes[row.ResourceType]
@@ -321,9 +327,13 @@ local function GetUnitResourceReqs(unitID)
 				end
 			end
 		end
-		-- Legacy single-resource column (1 required).
-		if info.ResourceType ~= nil then
-			local resID = GameInfoTypes[info.ResourceType]
+
+		-- Legacy single-resource column (1 required). This column does not
+		-- exist in every ruleset, and indexing a missing column on a GameInfo
+		-- row throws "Cannot find key", so the access is wrapped in pcall.
+		local okLegacy, legacyRes = pcall(function() return info.ResourceType end)
+		if okLegacy and legacyRes ~= nil then
+			local resID = GameInfoTypes[legacyRes]
 			if resID ~= nil and not seen[resID] then
 				reqs[#reqs + 1] = { resID = resID, cost = 1 }
 			end
