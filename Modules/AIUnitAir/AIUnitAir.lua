@@ -33,7 +33,7 @@ local CONFIG = {
 	BaseThreshold   = 0,
 	AircraftPerCity = 2,
 	MinThreshold    = 4,
-	MaxThreshold    = 16,
+	MaxThreshold    = 14,
 
 	-- true  : never grant past the threshold (grants are trimmed to fit)
 	-- false : always grant the full per-type amounts when below threshold
