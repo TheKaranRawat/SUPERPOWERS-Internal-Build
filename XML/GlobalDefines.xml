@@ -366,7 +366,7 @@
 		</Update>
 
 		<Update>
-			<Set Value="-50"/>
+			<Set Value="-40"/>
 			<Where Name="SUPER_UNHAPPY_THRESHOLD" />
 		</Update>
 
