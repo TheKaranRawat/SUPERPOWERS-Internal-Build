@@ -2694,6 +2694,9 @@
 
     <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/AIUnitSea/AIUnitSea.lua</File>
 
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/CrisisIdeology/CrisisIdeology.lua</File>
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/CrisisIdeology/CrisisIdeology.xml</File>
+
   </Files>
   <Actions>
 	
@@ -3074,6 +3077,13 @@
       <Name>Canals</Name>
       <Description>Canal Scripts</Description>
     </EntryPoint>
+
+    <EntryPoint type="InGameUIAddin" file="Modules/CrisisIdeology/CrisisIdeology.lua">
+      <Name>CrisisIdeology</Name>
+      <Description>Crisis Ideology</Description>
+    </EntryPoint>
+
+    
 	
 	<!-- END MODULE -->
     <EntryPoint type="InGameUIAddin" file="Lua/Maps/Terra.lua">
