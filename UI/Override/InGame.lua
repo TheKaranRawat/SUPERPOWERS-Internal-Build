@@ -667,36 +667,48 @@ function HideParadropRangeIndicator()
 	ClearUnitHexHighlights();
 end
 
+-- helper to show highlighted tiles for city states
+
+local function IsAirliftOwnerValid( plotOwnerID, iPlayerID )
+	if plotOwnerID == iPlayerID then
+		return true;
+	end
+	-- unowned plots are -1, and Players[-1] is nil
+	if plotOwnerID == nil or plotOwnerID < 0 then
+		return false;
+	end
+	local pOwner = Players[plotOwnerID];
+	if pOwner ~= nil and pOwner:IsMinorCiv() and pOwner:IsAllies( iPlayerID ) then
+		return true;
+	end
+	return false;
+end
+
 function ShowAirliftRangeIndicator()
 
-	print ("In ShowAirliftRangeIndicator()");
-	
-	local pHeadSelectedUnit = UI.GetHeadSelectedUnit();
-	if not pHeadSelectedUnit then
-		return;
-	end
-	
-	local thisPlot = pHeadSelectedUnit:GetPlot();
-	if pHeadSelectedUnit:CanAirlift(thisPlot, false) then		
-		for iPlotLoop = 0, Map.GetNumPlots()-1, 1 do
-			pPlot = Map.GetPlotByIndex(iPlotLoop);
-			local plotX = pPlot:GetX();
-			local plotY = pPlot:GetY();
-			
-			---------------SP fix airlift to enemy's city bug (temp method) ----------------
-			
-			local iPlayerID = Game.GetActivePlayer()
-			local plotOwnerID = pPlot:GetOwner()
-			
-			if pHeadSelectedUnit:CanAirliftAt(thisPlot, plotX, plotY) and plotOwnerID == iPlayerID then
-			
-			---------------SP fix airlift to enemy's city bug (temp method) END ----------------	
-			
-				local hexID = ToHexFromGrid( Vector2( plotX, plotY) );
-				Events.SerialEventHexHighlight( hexID, true, turn1Color, pathBorderStyle );
-			end
-		end
-	end
+    print ("In ShowAirliftRangeIndicator()");
+    
+    local pHeadSelectedUnit = UI.GetHeadSelectedUnit();
+    if not pHeadSelectedUnit then
+        return;
+    end
+    
+    local thisPlot = pHeadSelectedUnit:GetPlot();
+    if pHeadSelectedUnit:CanAirlift(thisPlot, false) then       
+        local iPlayerID = Game.GetActivePlayer();
+        for iPlotLoop = 0, Map.GetNumPlots()-1, 1 do
+            local pPlot = Map.GetPlotByIndex(iPlotLoop);
+            local plotX = pPlot:GetX();
+            local plotY = pPlot:GetY();
+            
+            local plotOwnerID = pPlot:GetOwner();
+            
+            if pHeadSelectedUnit:CanAirliftAt(thisPlot, plotX, plotY) and IsAirliftOwnerValid( plotOwnerID, iPlayerID ) then
+                local hexID = ToHexFromGrid( Vector2( plotX, plotY) );
+                Events.SerialEventHexHighlight( hexID, true, turn1Color, pathBorderStyle );
+            end
+        end
+    end
 end
 
 function HideAirliftRangeIndicator()
