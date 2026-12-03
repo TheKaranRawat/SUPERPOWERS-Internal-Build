@@ -2697,6 +2697,12 @@
     <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/CrisisIdeology/CrisisIdeology.lua</File>
     <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/CrisisIdeology/CrisisIdeology.xml</File>
 
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/QoLMassOrders/QoLMassOrders.lua</File>
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/QoLMassOrders/QoLMassOrders.xml</File>
+
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/UIBudget/UIBudget.lua</File>
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/UIBudget/UIBudget.xml</File>
+  
   </Files>
   <Actions>
 	
@@ -3083,6 +3089,15 @@
       <Description>Crisis Ideology</Description>
     </EntryPoint>
 
+    <EntryPoint type="InGameUIAddin" file="Modules/QoLMassOrders/QoLMassOrders.lua">
+      <Name>QoLMassOrders</Name>
+      <Description>Give mass orders</Description>
+    </EntryPoint>
+
+    <EntryPoint type="InGameUIAddin" file="Modules/UIBudget/UIBudget.lua">
+      <Name>UIBudget</Name>
+      <Description>UI Budget</Description>
+    </EntryPoint>
     
 	
 	<!-- END MODULE -->
