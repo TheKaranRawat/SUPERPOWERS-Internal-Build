@@ -29,6 +29,15 @@
           <Label ID="WarIcon" Anchor="L,T" Offset="56,54" Font="TwCenMT24"/>
 
           <Label ID="MoreLabel" Anchor="L,T" Offset="212,36" Font="TwCenMT20" Color="235,205,120,255"/>
+
+          <!-- war exhaustion bar under the icons (Lua sizes it, picks one fill colour, hides it when no war is tracked) -->
+          <Container ID="ExhBox" Anchor="L,T" Offset="16,83" Size="192,10" Hidden="1">
+            <Box ID="ExhTrack" Anchor="L,T" Size="192,10" Color="0,0,0,170"/>
+            <Box ID="ExhFillG" Anchor="L,T" Size="192,10" Color="95,185,105,235" Hidden="1"/>
+            <Box ID="ExhFillA" Anchor="L,T" Size="192,10" Color="225,175,60,235" Hidden="1"/>
+            <Box ID="ExhFillR" Anchor="L,T" Size="192,10" Color="205,75,65,235"  Hidden="1"/>
+            <Label ID="ExhLabel" Anchor="C,C" Font="TwCenMT14" Color="255,255,255,255"/>
+          </Container>
         </Button>
       </AlphaAnim>
     </Container>
@@ -167,6 +176,29 @@
               <Box Color="212,175,55,60" Size="24,24"/>
             </ShowOnMouseOver>
           </Button>
+        </Container>
+      </SlideAnim>
+    </AlphaAnim>
+  </Container>
+
+  <!-- ============ WAR-ENDED-BY-EXHAUSTION TOAST (slides up + fades in above the chip bar) ============ -->
+  <Container ID="ToastWrap" Anchor="C,B" Size="480,100" Offset="0,110" Hidden="1">
+    <AlphaAnim ID="ToastAlpha" Size="480,100" Start="0" End="1" Speed="4" Cycle="Once" Function="Root">
+      <SlideAnim ID="ToastSlide" Size="480,100" Start="0,50" End="0,0" Speed="4" Cycle="Once" Function="Root">
+        <Container Anchor="L,T" Offset="10,8" Size="460,84">
+          <Box Color="10,10,16,225"   Anchor="L,T" Offset="0,0"   Size="460,84"/>
+          <Box Color="212,175,55,255" Anchor="L,T" Offset="0,0"   Size="460,1"/>
+          <Box Color="212,175,55,255" Anchor="L,T" Offset="0,83"  Size="460,1"/>
+          <Box Color="212,175,55,255" Anchor="L,T" Offset="0,0"   Size="1,84"/>
+          <Box Color="212,175,55,255" Anchor="L,T" Offset="459,0" Size="1,84"/>
+
+          <Image ID="ToastIcon" Anchor="L,T" Offset="14,18" Size="48,48"/>
+          <Label ID="ToastTitle" Anchor="L,T" Offset="76,10" Font="TwCenMT20" Color="235,205,120,255"/>
+          <Label ID="ToastLine1" Anchor="L,T" Offset="76,36" Font="TwCenMT14" Color="215,205,175,255"/>
+          <Label ID="ToastLine2" Anchor="L,T" Offset="76,54" Font="TwCenMT14" Color="215,205,175,255"/>
+
+          <!-- click anywhere on the toast to dismiss it -->
+          <Button ID="ToastButton" Anchor="L,T" Size="460,84" ConsumeMouse="1"/>
         </Container>
       </SlideAnim>
     </AlphaAnim>

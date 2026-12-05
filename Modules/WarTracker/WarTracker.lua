@@ -2,7 +2,8 @@
 -- War Tracker
 -- UI-only: reads game state and draws UI. It never changes game state, sends network
 -- commands or uses randomness, so it cannot desync a multiplayer game.
--- Event-driven: no per-frame work except a ~0.3s timer while the popup closes.
+-- Event-driven: no per-frame work except short timers (popup close, exhaustion toast).
+-- War exhaustion is READ from the save data written by WarExhaustion.lua (never written here).
 -- Stats are only computed when the popup opens (and once per turn while it is open).
 -------------------------------------------------
 include("IconSupport")
@@ -14,6 +15,7 @@ local MAX_CIV_PLAYERS = (GameDefines and GameDefines.MAX_CIV_PLAYERS) or 64
 local CFG = {
 	MAX_CHIP_ICONS   = 5,    -- enemy icons shown on the bottom chip (overlapped)
 	CLOSE_TIME       = 0.30, -- seconds the close animation runs
+	TOAST_HOLD       = 6.0,  -- seconds the "war ended by exhaustion" toast stays before fading out
 	CHIP_GAP         = 10,   -- vertical gap (px) between stacked war chips
 	SHOW_CITY_STATES = false, -- false = hide city-state icons in the popup (their units/land/production
 	                          --         are still counted in the stats, see next option)
@@ -62,6 +64,7 @@ local g_OpenID     = nil   -- id of the conflict whose popup is open
 local g_CloseTimer = 0
 
 local ClosePopup, TogglePopup   -- defined below
+local RequestUpdate          -- defined below (shared per-frame hook)
 
 local g_ChipIM  = InstanceManager:new("WarChip",    "ChipRoot",   Controls.ChipStack)
 -- Popup geometry (must match WarTracker.xml). Coordinates are from the wrapper's top-left;
@@ -234,11 +237,111 @@ local function TeamHasMajorCiv(team)
 end
 
 -------------------------------------------------
+-- War exhaustion (read-only view of what WarExhaustion.lua saved)
+-- The gameplay script owns all exhaustion state; this UI only reads it, so it cannot desync.
+-------------------------------------------------
+local WX_KEY_WARS, WX_KEY_ENDED = "WX_W", "WX_E"
+local WX_GREEN, WX_AMBER = 0.50, 0.25   -- bar colour thresholds (fraction of the starting value)
+local g_SaveDB    = nil
+local g_ChipInfos = {}                  -- one entry per chip currently on screen
+
+local function ReadSaved(key)
+	if g_SaveDB == nil then
+		local ok, db = pcall(function() return Modding.OpenSaveData() end)
+		if ok and db then g_SaveDB = db end
+	end
+	if g_SaveDB == nil then return nil end
+	local ok, v = pcall(function() return g_SaveDB.GetValue(key) end)
+	if ok and type(v) == "string" then return v end
+	return nil
+end
+
+-- { {a = attackerTeam, d = defenderTeam, x = exhaustion 0..100}, ... }
+local function ReadWars()
+	local out = {}
+	local s = ReadSaved(WX_KEY_WARS)
+	if s then
+		for a, d, x in string.gmatch(s, "(%d+):(%d+):(%-?%d+):%d+") do
+			out[#out + 1] = { a = tonumber(a), d = tonumber(d), x = tonumber(x) / 10 }
+		end
+	end
+	return out
+end
+
+-- { {a, d, turn}, ... } wars the gameplay script ended because the attacker ran out of exhaustion
+local function ReadEnded()
+	local out = {}
+	local s = ReadSaved(WX_KEY_ENDED)
+	if s then
+		for a, d, t in string.gmatch(s, "(%d+):(%d+):(%d+)") do
+			out[#out + 1] = { a = tonumber(a), d = tonumber(d), turn = tonumber(t) }
+		end
+	end
+	return out
+end
+
+local function TeamLeaderID(team)   -- first living major civ on a team
+	for pid = 0, MAX_CIV_PLAYERS - 1 do
+		local p = Players[pid]
+		if IsRealPlayer(p) and not p:IsMinorCiv() and p:GetTeam() == team then return pid end
+	end
+	return nil
+end
+
+local function TeamCivName(team)
+	local pid = TeamLeaderID(team)
+	return pid and CivName(Players[pid]) or "Unknown"
+end
+
+-- Shows/hides the bar on one chip. Value shown = the LOWEST exhaustion among the attackers in
+-- this conflict (the war ends when the first of them runs out). Only direct pairs count:
+-- we attacked an enemy in this conflict, or an enemy in this conflict attacked us.
+local function ApplyExhaustion(info, wars)
+	local chip, me = info.chip, ActiveTeam()
+	local best, lines = nil, nil
+	for _, w in ipairs(wars) do
+		local mine = (w.a == me and info.c.enemyTeams[w.d]) or (w.d == me and info.c.enemyTeams[w.a])
+		if mine then
+			if best == nil or w.x < best then best = w.x end
+			lines = lines or {}
+			lines[#lines + 1] = ((w.a == me) and "You" or TeamCivName(w.a)) .. ": " .. math.ceil(w.x)
+		end
+	end
+
+	if best == nil then
+		chip.ExhBox:SetHide(true)
+		chip.ChipButton:SetToolTipString(info.tip)
+		return
+	end
+
+	local frac = math.max(0, math.min(1, best / 100))
+	local fillW = math.max(1, math.floor(info.trackW * frac + 0.5))
+	chip.ExhFillG:SetSizeVal(fillW, 10)
+	chip.ExhFillA:SetSizeVal(fillW, 10)
+	chip.ExhFillR:SetSizeVal(fillW, 10)
+	chip.ExhFillG:SetHide(not (frac > WX_GREEN))
+	chip.ExhFillA:SetHide(not (frac <= WX_GREEN and frac > WX_AMBER))
+	chip.ExhFillR:SetHide(not (frac <= WX_AMBER))
+	chip.ExhLabel:SetText(tostring(math.ceil(best)))
+	chip.ExhBox:SetHide(false)
+	chip.ChipButton:SetToolTipString(info.tip .. "[NEWLINE][NEWLINE]War exhaustion (attacker):[NEWLINE]- "
+		.. table.concat(lines, "[NEWLINE]- "))
+end
+
+local function RefreshExhaustion()
+	if #g_ChipInfos == 0 or not Ready() then return end
+	local wars = ReadWars()
+	for _, info in ipairs(g_ChipInfos) do ApplyExhaustion(info, wars) end
+end
+
+-------------------------------------------------
 -- Bottom chips
 -------------------------------------------------
 local function RebuildChips()
 	g_ChipIM:ResetInstances()
+	g_ChipInfos = {}
 	if not Ready() then return end
+	local wars = ReadWars()
 	local ICON, STEP, PAD, CHIP_H = 64, 32, 16, 96     -- STEP = ICON / 2 -> icons overlap by half
 	local ROOT_H = ICON + CFG.CHIP_GAP                 -- layout height per chip: icon + the gap below it
 
@@ -284,7 +387,14 @@ local function RebuildChips()
 		chip.ChipAlpha:SetSizeVal(w, CHIP_H)
 		chip.ChipButton:SetSizeVal(w, CHIP_H)
 
-		chip.ChipButton:SetToolTipString(tooltip)
+		-- war exhaustion bar (shows only while a tracked attacker/defender pair exists)
+		local trackW = math.max(w - 2 * PAD, 16)
+		chip.ExhBox:SetOffsetVal(PAD, 83)
+		chip.ExhBox:SetSizeVal(trackW, 10)
+		chip.ExhTrack:SetSizeVal(trackW, 10)
+		local info = { c = c, chip = chip, tip = tooltip, trackW = trackW }
+		g_ChipInfos[#g_ChipInfos + 1] = info
+		ApplyExhaustion(info, wars)   -- also sets the tooltip
 		local id = c.id
 		chip.ChipButton:RegisterCallback(Mouse.eLClick, function() TogglePopup(id) end)
 
@@ -496,6 +606,104 @@ local function PopulatePopup(c)
 end
 
 -------------------------------------------------
+-- "War ended from exhaustion" toast + the one shared per-frame hook
+-- (ContextPtr allows a single update function, so the popup close timer, the toast timer and
+-- the deferred refreshes all run through OnUpdate, which removes itself when idle)
+-------------------------------------------------
+local g_CloseActive    = false
+local g_PendingRefresh = false   -- re-read exhaustion on the next frame
+local g_PendingEnded   = false   -- look for a new "ended by exhaustion" notice on the next frame
+local g_Toast          = nil     -- { phase = "hold" | "out", t = seconds }
+local g_ToastQueue     = {}
+local g_ShownEnd       = {}      -- notices already shown (key = "a:d:turn")
+
+local function ShowToast(item)
+	local me = ActiveTeam()
+	local usAttacker = (item.a == me)
+	local other = TeamCivName(usAttacker and item.d or item.a)
+	local text
+	if usAttacker then
+		text = "Our people can fight no more. The war against " .. other .. " has ended in peace."
+	else
+		text = other .. "'s offensive against us has ended. Their war exhaustion has run out."
+	end
+	local line1, line2 = WrapTwoLines(text, 50)
+	Controls.ToastTitle:SetText("War Ended: Exhaustion")
+	Controls.ToastLine1:SetText(line1)
+	Controls.ToastLine2:SetText(line2)
+
+	local pid = TeamLeaderID(item.a)
+	local used = pid and SetCivIcon(Controls.ToastIcon, pid, 48) or nil
+	Controls.ToastIcon:SetHide(used == nil)
+	if used then Controls.ToastIcon:SetSizeVal(used, used) end
+
+	g_Toast = { phase = "hold", t = 0 }
+	Controls.ToastWrap:SetHide(false)
+	Controls.ToastAlpha:SetToBeginning()
+	Controls.ToastSlide:SetToBeginning()
+	Controls.ToastAlpha:Play()
+	Controls.ToastSlide:Play()
+	RequestUpdate()
+end
+
+-- Queues a toast for every unseen "ended by exhaustion" notice that involves the active team
+local function CheckEnded()
+	if not Ready() then return end
+	local me, turn = ActiveTeam(), Game.GetGameTurn()
+	local myTeam = Teams[me]
+	for _, e in ipairs(ReadEnded()) do
+		if e.a == me or e.d == me then
+			local key = e.a .. ":" .. e.d .. ":" .. e.turn
+			local other = (e.a == me) and e.d or e.a
+			-- the notice only counts once the war is really over (guards a refused MakePeace)
+			if not g_ShownEnd[key] and e.turn >= turn - 1 and not myTeam:IsAtWar(other) then
+				g_ShownEnd[key] = true
+				g_ToastQueue[#g_ToastQueue + 1] = e
+			end
+		end
+	end
+	if g_Toast == nil and #g_ToastQueue > 0 then ShowToast(table.remove(g_ToastQueue, 1)) end
+end
+
+local function OnUpdate(dt)
+	if g_PendingRefresh then g_PendingRefresh = false; RefreshExhaustion() end
+	if g_PendingEnded   then g_PendingEnded   = false; CheckEnded() end
+
+	if g_CloseActive then
+		g_CloseTimer = g_CloseTimer + dt
+		if g_CloseTimer >= CFG.CLOSE_TIME then
+			g_CloseActive = false
+			Controls.PopupWrap:SetHide(true)
+		end
+	end
+
+	if g_Toast then
+		g_Toast.t = g_Toast.t + dt
+		if g_Toast.phase == "hold" and g_Toast.t >= CFG.TOAST_HOLD then
+			g_Toast.phase, g_Toast.t = "out", 0
+			Controls.ToastAlpha:Reverse()
+			Controls.ToastSlide:Reverse()
+		elseif g_Toast.phase == "out" and g_Toast.t >= CFG.CLOSE_TIME then
+			Controls.ToastWrap:SetHide(true)
+			g_Toast = nil
+			if #g_ToastQueue > 0 then ShowToast(table.remove(g_ToastQueue, 1)) end
+		end
+	end
+
+	if not (g_CloseActive or g_Toast or g_PendingRefresh or g_PendingEnded) then
+		ContextPtr:ClearUpdate()
+	end
+end
+
+function RequestUpdate()
+	ContextPtr:SetUpdate(OnUpdate)
+end
+
+Controls.ToastButton:RegisterCallback(Mouse.eLClick, function()
+	if g_Toast and g_Toast.phase == "hold" then g_Toast.t = CFG.TOAST_HOLD end   -- click = dismiss now
+end)
+
+-------------------------------------------------
 -- Popup open / close
 -------------------------------------------------
 local function FindByID(id)
@@ -503,7 +711,7 @@ local function FindByID(id)
 end
 
 local function StopCloseTimer()
-	ContextPtr:ClearUpdate()
+	g_CloseActive = false   -- the shared hook idles itself when nothing is left to do
 end
 
 function ClosePopup(instant)
@@ -519,13 +727,8 @@ function ClosePopup(instant)
 	Controls.PopupAlpha:Reverse()
 	Controls.PopupSlide:Reverse()
 	g_CloseTimer = 0
-	ContextPtr:SetUpdate(function(dt)
-		g_CloseTimer = g_CloseTimer + dt
-		if g_CloseTimer >= CFG.CLOSE_TIME then
-			StopCloseTimer()
-			Controls.PopupWrap:SetHide(true)
-		end
-	end)
+	g_CloseActive = true
+	RequestUpdate()
 end
 
 function TogglePopup(id)
@@ -572,8 +775,11 @@ Events.WarStateChanged.Add(function(team1, team2, isAtWar)
 		AddWar(other, weAttacked and "attacker" or "defender")
 	else
 		RemoveWar(other)
+		g_PendingEnded = true      -- was this peace caused by war exhaustion? checked next frame
 	end
 	RebuildChips()
+	g_PendingRefresh = true      -- the gameplay script may not have saved its record yet: re-read next frame
+	RequestUpdate()
 end)
 
 -- Unit losses since the war group was created: any destroyed unit owned by either side
@@ -632,7 +838,7 @@ Events.ActivePlayerTurnStart.Add(function()
 			table.remove(g_Conflicts, i)
 		end
 	end
-	if changed then RebuildChips() end
+	if changed then RebuildChips() else RefreshExhaustion() end
 	if g_OpenID then
 		local c = FindByID(g_OpenID)
 		if c then PopulatePopup(c) end
@@ -642,8 +848,14 @@ end)
 -- Hotseat / active player swap
 Events.GameplaySetActivePlayer.Add(function()
 	ClosePopup(true)
+	g_ToastQueue = {}
+	if g_Toast then g_Toast = nil; Controls.ToastWrap:SetHide(true) end
 	ScanExistingWars()
 end)
 
 Events.SequenceGameInitComplete.Add(ScanExistingWars)
+
+-- notices that already exist at load time were seen in an earlier session: never replay them
+for _, e in ipairs(ReadEnded()) do g_ShownEnd[e.a .. ":" .. e.d .. ":" .. e.turn] = true end
+
 ScanExistingWars()
