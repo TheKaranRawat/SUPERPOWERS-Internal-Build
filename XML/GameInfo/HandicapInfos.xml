@@ -15,7 +15,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -70,7 +70,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -123,7 +123,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -182,7 +182,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -240,7 +240,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -301,7 +301,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>10</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -361,7 +361,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>15</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>120</UnitCostPercent>
@@ -421,7 +421,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>20</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>5</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>200</UnitCostPercent>
