@@ -17,7 +17,7 @@
 
 local CFG = {
 	START_VALUE            = 100,  -- exhaustion when an offensive war is declared
-	BASE_DECAY             = 2,    -- points lost per attacker turn (before MODIFIERS)
+	BASE_DECAY             = 1.5,    -- points lost per attacker turn (before MODIFIERS)
 	MIN_DECAY              = 0.5,  -- decay never drops below this, however many slow-down bonuses stack
 	REDECLARE_COOLDOWN     = 10,   -- "war weariness memory": after an exhaustion peace, re-declaring on the
 	                               --   same civ within this many turns starts with LESS than START_VALUE
@@ -37,18 +37,18 @@ local CFG = {
 -- Policies count when ADOPTED; techs count when researched by the attacker's team.
 -- Entries whose ID does not exist in your game are skipped (a line is printed to the log).
 local MODIFIERS = {
-	{ policy = "POLICY_PROFESSIONAL_ARMY", decay = -0.5 },
-	{ policy = "POLICY_MILITARY_CASTE",    decay = -0.5 },
-	{ policy = "POLICY_MOBILIZATION",      decay = -0.5 },
-	{ policy = "POLICY_FREE_SPEECH",       decay =  0.5 },
-	{ tech   = "TECH_MILITARY_SCIENCE",    decay = -0.5 },
-	{ tech   = "TECH_RADIO",               decay =  0.5 },
+	{ policy = "POLICY_PROFESSIONAL_ARMY", decay = -0.25 },
+	{ policy = "POLICY_MILITARY_CASTE",    decay = -0.25 },
+	{ policy = "POLICY_MOBILIZATION",      decay = -0.25 },
+	{ policy = "POLICY_FREE_SPEECH",       decay =  0.25 },
+	{ tech   = "TECH_MILITARY_SCIENCE",    decay = -0.25 },
+	{ tech   = "TECH_RADIO",               decay =  0.25 },
 }
 
 -------------------------------------------------
 -- Internals
 -------------------------------------------------
-local KEY_WARS, KEY_COOLDOWNS, KEY_ENDED = "WX_W", "WX_C", "WX_E"
+local KEY_WARS, KEY_COOLDOWNS, KEY_ENDED, KEY_MODS = "WX_W", "WX_C", "WX_E", "WX_M"
 local MAX_MAJOR = (GameDefines and GameDefines.MAX_MAJOR_CIVS) or 22
 
 -- g_Wars      = array of { a = attackerTeam, d = defenderTeam, x = exhaustion (tenths), lt = last tick turn }
@@ -59,6 +59,7 @@ local g_Written = {}          -- last string written per key (skips redundant wr
 local g_Mods = nil            -- resolved MODIFIERS (built on first use)
 local g_CleanTurn = -1        -- last turn the once-per-turn cleanup ran
 local g_Db = nil
+local ResolveModifiers      -- defined below
 
 local function Dbg(msg)
 	if CFG.DEBUG then print("[WarExhaustion] " .. msg) end
@@ -107,6 +108,19 @@ local function SerializeTriples(list, third)
 	return table.concat(t, ";")
 end
 
+-- The active decay rules, published so the UI can explain the numbers:
+--   "B=<base>;M=<minimum>;P:POLICY_X:<delta>;T:TECH_Y:<delta>"   (all in tenths of a point per turn)
+-- Only modifiers whose IDs exist in this game are listed, so the UI list always matches reality.
+local function SerializeMods()
+	if g_Mods == nil then ResolveModifiers() end
+	local t = { "B=" .. ToTenths(CFG.BASE_DECAY), "M=" .. ToTenths(CFG.MIN_DECAY) }
+	for i = 1, #g_Mods do
+		local m = g_Mods[i]
+		t[#t + 1] = string.format("%s:%s:%d", (m.kind == "policy") and "P" or "T", m.name, m.d)
+	end
+	return table.concat(t, ";")
+end
+
 local function Save()
 	local db = GetDB()
 	if not db then return end
@@ -114,8 +128,9 @@ local function Save()
 		[KEY_WARS]      = SerializeWars(),
 		[KEY_COOLDOWNS] = SerializeTriples(g_Cooldowns, "untilTurn"),
 		[KEY_ENDED]     = SerializeTriples(g_Ended, "turn"),
+		[KEY_MODS]      = SerializeMods(),
 	}
-	for _, key in ipairs({ KEY_WARS, KEY_COOLDOWNS, KEY_ENDED }) do   -- fixed order
+	for _, key in ipairs({ KEY_WARS, KEY_COOLDOWNS, KEY_ENDED, KEY_MODS }) do   -- fixed order
 		local v = values[key]
 		if v ~= g_Written[key] then
 			local ok = pcall(function() db.SetValue(key, v) end)
@@ -214,7 +229,7 @@ end
 -------------------------------------------------
 -- Decay modifiers
 -------------------------------------------------
-local function ResolveModifiers()
+function ResolveModifiers()
 	g_Mods = {}
 	for _, m in ipairs(MODIFIERS) do
 		local kind, id
@@ -226,7 +241,7 @@ local function ResolveModifiers()
 		if id == nil then
 			print("[WarExhaustion] modifier skipped (unknown ID): " .. tostring(m.policy or m.tech))
 		else
-			g_Mods[#g_Mods + 1] = { kind = kind, id = id, d = ToTenths(m.decay) }
+			g_Mods[#g_Mods + 1] = { kind = kind, id = id, d = ToTenths(m.decay), name = m.policy or m.tech }
 		end
 	end
 end

@@ -139,7 +139,8 @@
     <File md5="EAF3A71827F0D566AA14D0CAEBF89260" import="1">UI/Override/StackInstanceManager.lua</File>
     <File md5="EFD5887BEC408E50FFBD6F72F9BF1BEF" import="1">UI/Override/UserInterfaceSettingCache.lua</File>
     <File md5="8E8B368B76CD9ABC90305BDFDC8C155E" import="1">UI/Override/UserInterfaceSettings.lua</File>
-    <File md5="7DFB35906CE84011D42592D56B92A50E" import="1">UI/Override/AdvancedSetup.lua</File>
+    <File md5="7DFB35906CE84011D42592D56B92A50E" import="1">UI/Override/GameSetup/AdvancedSetup.xml</File>
+    <File md5="7DFB35906CE84011D42592D56B92A50E" import="1">UI/Override/GameSetup/AdvancedSetup.lua</File>
     <File md5="F62FE10B1DFC8B304F617329C432280B" import="1">UI/Override/TechPanel.lua</File>
     <File md5="05F3B459AD4CCEA78874B993C87F6DC2" import="1">UI/Override/TechPanel.xml</File>
     <File md5="0B315A286ABFEF172CE341B17F79DA06" import="1">UI/Override/TechPanel_Small.xml</File>
