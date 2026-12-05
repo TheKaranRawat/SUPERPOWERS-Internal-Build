@@ -2054,14 +2054,6 @@
 			<UnitAIType>UNITAI_DEFENSE_AIR</UnitAIType>
 		</Row>
 		<Row>
-			<UnitType>UNIT_MC_SOVIET_MIG_21</UnitType>
-			<UnitAIType>UNITAI_ATTACK_AIR</UnitAIType>
-		</Row>
-		<Row>
-			<UnitType>UNIT_MC_SOVIET_MIG_21</UnitType>
-			<UnitAIType>UNITAI_DEFENSE_AIR</UnitAIType>
-		</Row>
-		<Row>
 			<UnitType>UNIT_MECH</UnitType>
 			<UnitAIType>UNITAI_ATTACK</UnitAIType>
 		</Row>
@@ -2888,7 +2880,7 @@
 		<Row>
 			<UnitType>UNIT_MC_SOVIET_MIG_21</UnitType>
 			<ResourceType>RESOURCE_MANPOWER</ResourceType>
-			<Cost>5</Cost>
+			<Cost>4</Cost>
 		</Row>
 		
 		<Row>
