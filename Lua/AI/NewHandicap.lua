@@ -25,6 +25,16 @@ local CONFIG = {
 
 	-- Also apply the supply check to free carrier air wings / Mistral helicopters.
 	RespectSupplyForCarrierAir = false,
+
+		-- Caps on how many of certain unit types an AI player may own.
+	-- Each entry is a group: the units share ONE pool (their unit classes are summed).
+	-- cap = floor(base + perCity * number of cities the AI owns)
+	-- Set perCity = 0 for a flat cap. Humans are never limited.
+	AIUnitCaps = {
+		{ units = { "UNIT_ANTI_TANK_GUN", "UNIT_TANK_DESTROYER" }, base = 2, perCity = 0.5 },
+		-- { units = { "UNIT_SOME_OTHER_UNIT" }, base = 3, perCity = 0 },
+	},
+
 }
 
 local handicap = Game:GetHandicapType()
@@ -674,6 +684,67 @@ function MinorNoCombatUnits(iPlayer, iCity, iUnit, bGold, bFaith)
 		KillUnit(unit)
 	end
 end
+
+---------------------------------------------------------------------
+-- AI UNIT CAPS (CityCanTrain)
+-- Load time: unit type ID -> rule. Runtime: one table lookup for every
+-- unit that isn't capped, so the hook costs almost nothing.
+---------------------------------------------------------------------
+
+local CAP_RULE_BY_UNIT = {}
+
+do
+	local rules = CONFIG.AIUnitCaps
+	if rules ~= nil then
+		for r = 1, #rules do
+			local entry = rules[r]
+			local rule = { classIDs = {}, base = entry.base or 0, perCity = entry.perCity or 0 }
+			local seenClass = {}
+			local unitIDs = {}
+
+			for i = 1, #entry.units do
+				local name = entry.units[i]
+				local unitID = GameInfoTypes[name]
+				if unitID == nil then
+					print("NewHandicap: AIUnitCaps - unknown unit " .. tostring(name) .. " (skipped)")
+				else
+					unitIDs[#unitIDs + 1] = unitID
+					local info = GameInfo.Units[unitID]
+					local classID = info and info.Class and GameInfoTypes[info.Class]
+					if classID ~= nil and not seenClass[classID] then
+						seenClass[classID] = true
+						rule.classIDs[#rule.classIDs + 1] = classID
+					end
+				end
+			end
+
+			-- Only register the rule if we resolved at least one class to count
+			if #rule.classIDs > 0 then
+				for i = 1, #unitIDs do
+					CAP_RULE_BY_UNIT[unitIDs[i]] = rule
+				end
+			end
+		end
+	end
+end
+
+local function AICanTrainCappedUnit(playerID, cityID, unitID)
+	local rule = CAP_RULE_BY_UNIT[unitID]
+	if rule == nil then return true end            -- not a capped unit: exit immediately
+
+	local player = Players[playerID]
+	if player == nil or player:IsHuman() then return true end
+
+	local owned = 0
+	local classIDs = rule.classIDs
+	for i = 1, #classIDs do
+		owned = owned + player:GetUnitClassCount(classIDs[i])
+	end
+
+	local cap = math.floor(rule.base + rule.perCity * player:GetNumCities())
+	return owned < cap
+end
+GameEvents.CityCanTrain.Add(AICanTrainCappedUnit)
 
 -- ONE CityTrained listener instead of two. The handicap gate is applied here so that on
 -- low difficulties AI-trained units cost nothing beyond this comparison.
