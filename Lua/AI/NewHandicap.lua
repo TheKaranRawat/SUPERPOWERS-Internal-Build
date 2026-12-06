@@ -184,7 +184,7 @@ local function GivePromos(unit, list)
 end
 
 local function GivePromo(unit, id)
-	if id ~= nil and not unit:IsHasPromotion(id) then
+	if unit ~= nil and id ~= nil and not unit:IsHasPromotion(id) then
 		unit:SetHasPromotion(id, true)
 	end
 end
@@ -382,13 +382,15 @@ function AIUnitsAssist(playerID)
 			if UNIT_TIGER ~= nil then
 				for _ = 1, 4 do
 					if respectSupply and not HasSupplyRoom(player) then break end
-					player:InitUnit(UNIT_TIGER, xs[i], ys[i], AI_MISSILE_AIR)
+					local newUnit = player:InitUnit(UNIT_TIGER, xs[i], ys[i], AI_MISSILE_AIR)
+					GivePromo(newUnit, P.WarFury)
 				end
 			end
 		else
 			local airType = GetCarrierAirUnit(player, uType)
 			if airType ~= nil and not (respectSupply and not HasSupplyRoom(player)) then
-				player:InitUnit(airType, xs[i], ys[i], AI_ATTACK_AIR)
+				local newUnit = player:InitUnit(airType, xs[i], ys[i], AI_ATTACK_AIR)
+				GivePromo(newUnit, P.WarFury)
 			end
 		end
 	end
