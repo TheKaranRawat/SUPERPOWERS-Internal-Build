@@ -139,8 +139,8 @@
     <File md5="EAF3A71827F0D566AA14D0CAEBF89260" import="1">UI/Override/StackInstanceManager.lua</File>
     <File md5="EFD5887BEC408E50FFBD6F72F9BF1BEF" import="1">UI/Override/UserInterfaceSettingCache.lua</File>
     <File md5="8E8B368B76CD9ABC90305BDFDC8C155E" import="1">UI/Override/UserInterfaceSettings.lua</File>
-    <File md5="7DFB35906CE84011D42592D56B92A50E" import="1">UI/Override/GameSetup/AdvancedSetup.xml</File>
-    <File md5="7DFB35906CE84011D42592D56B92A50E" import="1">UI/Override/GameSetup/AdvancedSetup.lua</File>
+    <File md5="7DFB35906CE84011D42592D56B92A50E" import="1">UI/GameSetup/AdvancedSetup.xml</File>
+    <File md5="7DFB35906CE84011D42592D56B92A50E" import="1">UI/GameSetup/AdvancedSetup.lua</File>
     <File md5="F62FE10B1DFC8B304F617329C432280B" import="1">UI/Override/TechPanel.lua</File>
     <File md5="05F3B459AD4CCEA78874B993C87F6DC2" import="1">UI/Override/TechPanel.xml</File>
     <File md5="0B315A286ABFEF172CE341B17F79DA06" import="1">UI/Override/TechPanel_Small.xml</File>
@@ -1134,6 +1134,10 @@
     <File md5="3B9E61332176CA2D2041828F522FA882" import="1">UI/GameSetup/PopulateUniques.lua</File>
     <File md5="CD2651C30CEFC44DA467DC151359FF21" import="1">UI/GameSetup/SelectCivilization.lua</File>
     <File md5="A6E0C61ADC02F84C1D74F10408C1DB5C" import="1">UI/GameSetup/SelectCivilization.xml</File>
+    <File md5="CD2651C30CEFC44DA467DC151359FF21" import="1">UI/GameSetup/StagingRoom.lua</File>
+    <File md5="A6E0C61ADC02F84C1D74F10408C1DB5C" import="1">UI/GameSetup/StagingRoom.xml</File>
+    <File md5="CD2651C30CEFC44DA467DC151359FF21" import="1">UI/GameSetup/SelectCivilizationMP.lua</File>
+    <File md5="A6E0C61ADC02F84C1D74F10408C1DB5C" import="1">UI/GameSetup/SelectCivilizationMP.xml</File>
     <File md5="225BD26AFA2FBB06BCA8DACE7C22F055" import="1">UI/GameSetup/SP_Custom.dds</File>
     <File md5="501D5471B70DD9E19DCA7552D8305E4D" import="1">UI/GameSetup/SP_Logo.dds</File>
     <File md5="F1B211F7B12C0D761778B22DB41436C0" import="1">UI/GameSetup/UniqueBonuses.lua</File>
