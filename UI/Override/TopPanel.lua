@@ -575,8 +575,10 @@ local function UpdateTopPanelNow()
 			Controls.InternationalTradeRoutes:SetText( format( "%i/%i[ICON_INTERNATIONAL_TRADE]", activePlayer:GetNumInternationalTradeRoutesUsed(), activePlayer:GetNumInternationalTradeRoutesAvailable() ) )
 			local showTourism = activePlayer:GetCurrentEra() >= ERA_MODERN
 			Controls.TourismString:SetHide( not showTourism )
+			local tourismraw = activePlayer:GetTourism()
+			local tourismformat = FormatK(tourismraw)
 			if showTourism then
-				Controls.TourismString:SetText( format( "%+i[ICON_TOURISM]", activePlayer:GetTourism() ) )
+				Controls.TourismString:SetText( format( "%+i[ICON_TOURISM]", tourismformat ) )
 			end
 		end
 	else
