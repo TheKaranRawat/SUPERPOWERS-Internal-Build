@@ -174,7 +174,7 @@ local CONFIG = {
 		"IMPROVEMENT_MINE",
 	},
 	LAST_RESORT_IMPROVEMENTS = {
-		"IMPROVEMENT_TRADING_POST",
+		"IMPROVEMENT_FARM",
 	},
 
 	-- Never auto-built (unit-consuming builds are excluded automatically).

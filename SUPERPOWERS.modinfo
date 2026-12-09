@@ -1179,6 +1179,7 @@
     <File md5="80F87C9CA85EBA56EC6D3F3ACEE5D36C" import="1">UI/Override/UnitPanel.xml</File>
     <File md5="80F87C9CA85EBA56EC6D3F3ACEE5D36C" import="1">UI/Override/UnitPanel_small.xml</File>
     <File md5="02188C36295F9B0AECEF18D1F1A5EAE1" import="1">UI/Override/MiniMapPanel.xml</File>
+    <File md5="02188C36295F9B0AECEF18D1F1A5EAE1" import="1">UI/Override/MiniMapPanel.lua</File>
     <File md5="3A05BC1684E54CB8C3C0903F03C2BDF6" import="0">XML/AI/AIBonus.xml</File>
     <File md5="295260781865B6BB35AFF8DF5911395C" import="0">XML/AI/AIStrategiesTweak.xml</File>
     <File md5="52E3665DFA77D7AF6668432195565FC8" import="0">XML/Buildings/BuildingClasses.xml</File>
