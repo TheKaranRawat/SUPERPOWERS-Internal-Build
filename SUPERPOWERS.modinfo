@@ -2719,6 +2719,8 @@
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">Modules/CrisisCorruption/CorruptionCore.lua</File>
     <File md5="71C2D48868FB2D538A921900BFC158A7" import="0">Modules/CrisisCorruption/Corruption_Buildings.sql</File>
     <File md5="323AEA99C264AB1F0951C156963096D7" import="0">Modules/CrisisCorruption/Corruption_Text.xml</File>
+
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">Modules/CrisisRevolt/CrisisRevolt.lua</File>
   
   </Files>
   <Actions>
@@ -3071,7 +3073,7 @@
     </EntryPoint>
     <EntryPoint type="InGameUIAddin" file="Modules/AINukes/AINukes.lua">
       <Name>AINukes</Name>
-      <Description>AI Nukes</Description>
+      <Description></Description>
     </EntryPoint>
     <EntryPoint type="InGameUIAddin" file="Modules/AINukesStrike/AINukesStrike.lua">
       <Name>AINukesStrike</Name>
@@ -3125,7 +3127,11 @@
       <Name>Corruption</Name>
       <Description>Corruption</Description>
     </EntryPoint>
-    
+
+    <EntryPoint type="InGameUIAddin" file="Modules/CrisisRevolt/CrisisRevolt.lua">
+      <Name>CrisisRevolt</Name>
+      <Description>CrisisRevolt</Description>
+    </EntryPoint>
 	
 	<!-- END MODULE -->
     <EntryPoint type="InGameUIAddin" file="Lua/Maps/Terra.lua">
