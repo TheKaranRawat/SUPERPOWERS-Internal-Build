@@ -10,7 +10,7 @@ local g_SmallIcons = true;
 
 local g_ResourceManager = InstanceManager:new( "ResourceIcon", "Anchor", Controls.ResourceIconContainer );
 
-local g_ResourceIconOffsetX = -30; -- this is in world space and corresponds to the top-left vertex of the hex
+local g_ResourceIconOffsetX = -25; -- this is in world space and corresponds to the top-left vertex of the hex
 local g_ResourceIconOffsetY = 15;  -- this is in world space and corresponds to the top-left vertex of the hex
 local g_ResourceIconOffsetZ = 0;   -- this is in world space and corresponds to the top-left vertex of the hex
 
@@ -102,6 +102,17 @@ function DestroyResource( index )
 end
 
 -------------------------------------------------
+-- Show the right control (texture/text, big/small) for an instance
+-------------------------------------------------
+function ApplyIconSize( instance )
+	local isText = instance.IsText == true;
+	instance.ResourceFrame:SetHide( isText or g_SmallIcons == true );
+	instance.ResourceFrameSmall:SetHide( isText or g_SmallIcons == false );
+	instance.ResourceText:SetHide( not isText or g_SmallIcons == true );
+	instance.ResourceTextSmall:SetHide( not isText or g_SmallIcons == false );
+end
+
+-------------------------------------------------
 -------------------------------------------------
 function BuildResource( index, gridX, gridY, resourceType )
 
@@ -136,17 +147,31 @@ function BuildResource( index, gridX, gridY, resourceType )
 		resourceInfo = GameInfo.Features[resourceType - g_MaxResource];
 	end
 
-	IconHookup(resourceInfo.PortraitIndex, 64, resourceInfo.IconAtlas, instance.ResourceIcon);
-	IconHookup(resourceInfo.PortraitIndex, 45, resourceInfo.IconAtlas, instance.ResourceIconSmall);
-	instance.ResourceFrame:SetHide(g_SmallIcons == true);
-	instance.ResourceFrameSmall:SetHide(g_SmallIcons == false);
-	
+	-- Resources use their text icon ([ICON_RES_xxx]); natural wonders (features) have
+	-- no IconString, so they keep the texture icon.
+	local iconString = nil;
+	if (resourceType < g_MaxResource) then
+		iconString = resourceInfo.IconString;
+	end
+	instance.IsText = (iconString ~= nil and iconString ~= "");
+
+	if instance.IsText then
+		instance.ResourceText:SetText( iconString );
+		instance.ResourceTextSmall:SetText( iconString );
+	else
+		IconHookup(resourceInfo.PortraitIndex, 64, resourceInfo.IconAtlas, instance.ResourceIcon);
+		IconHookup(resourceInfo.PortraitIndex, 45, resourceInfo.IconAtlas, instance.ResourceIconSmall);
+	end
+	ApplyIconSize( instance );
+
 	-- Tool Tip
 	local plot = Map.GetPlot( gridX, gridY );
 	local strToolTip = GenerateResourceToolTip(plot);
 	if( strToolTip ~= nil ) then
 		instance.ResourceIcon:SetToolTipString(strToolTip);
 		instance.ResourceIconSmall:SetToolTipString(strToolTip);
+		instance.ResourceText:SetToolTipString(strToolTip);
+		instance.ResourceTextSmall:SetToolTipString(strToolTip);
 	end
 end
 
@@ -415,8 +440,7 @@ function OnSetSize(small)
   if (g_ActiveSet) then
     for index, instance in pairs( g_ActiveSet ) do
       if (instance) then
-        instance.ResourceFrame:SetHide(g_SmallIcons == true);
-        instance.ResourceFrameSmall:SetHide(g_SmallIcons == false);
+        ApplyIconSize( instance );
       end
 	end
   end
