@@ -10,6 +10,11 @@
 			<Value>1</Value>
 		</Row>
 		-->
+		<Update>
+			<Where Name="EVENTS_WAR_AND_PEACE"/>
+			<Set Value="1"/>
+		</Update>
+
 		<!-- SMART AI -->
 		<Update>
 			<Where Name="AI_SMART_V3"/>
