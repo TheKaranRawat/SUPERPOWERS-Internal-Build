@@ -8,16 +8,22 @@ local L = CorruptionLib
 ------------------------------------------------------------------
 -- CONFIG
 ------------------------------------------------------------------
-L.FREE_CITIES      = 3      -- cities that cause no corruption
-L.PER_CITY         = 5      -- corruption per city beyond the free ones
-L.STEP             = 5      -- corruption is rounded DOWN to multiples of this
-L.MAX              = 100
+L.FREE_CITIES       = 3     -- cities that cause no corruption
+L.PER_CITY          = 5     -- corruption per city beyond the free ones
+L.STEP              = 5     -- corruption is rounded DOWN to multiples of this (min 1)
+L.MAX               = 100   -- corruption ceiling (min 1)
 
-L.MAX_YIELD_PENALTY = 50    -- % penalty to food/production/science at corruption = MAX (0 at 0, linear). Hard limit 63.
-L.MAX_HAPPY_PENALTY = 5     -- happiness penalty at corruption = MAX (0 at 0, linear). Hard limit 7.
+L.MAX_YIELD_PENALTY = 50    -- % penalty to food/production/science at corruption = MAX (linear). Hard limit 63.
+L.MAX_HAPPY_PENALTY = 5     -- happiness penalty at corruption = MAX (linear). Hard limit 7.
 
-L.AFFECT_HUMANS    = true
-L.AFFECT_AI        = true
+-- Who is affected. City-states and barbarians are NEVER affected or queried, whatever these say.
+L.AFFECT_HUMANS     = true
+L.AFFECT_AI         = false -- set true to also apply corruption to AI major civs
+
+-- When a class above is switched OFF (e.g. loading an old save that had AI corruption), leftover
+-- dummy buildings stay until stripped. Set true for one session to clean them up each turn;
+-- leave false normally so unaffected players cost nothing.
+L.STRIP_UNAFFECTED  = false
 
 -- Corruption removed per tech owned.
 L.REDUCTION_TECHS = {
@@ -26,20 +32,47 @@ L.REDUCTION_TECHS = {
 	{ Type = "TECH_COMPUTERS",     Amount = 10 },
 }
 
--- Corruption removed per building.
+-- Corruption removed per building (Amount is POSITIVE = corruption removed).
 --   PerCity = true : Amount for EVERY city that has it     PerCity = false : Amount once if ANY city has it
 --   Cap (optional) : maximum total this entry can remove
 L.REDUCTION_BUILDINGS = {
-	-- { Type = "BUILDING_COURTHOUSE",      Amount = -2, PerCity = true,  Cap = 30 },
-	{ Type = "BUILDING_KREMLIN",  Amount = 5, PerCity = false,  Cap = 20 },
-	{ Type = "BUILDING_PENTAGON",  Amount = 5, PerCity = false,  Cap = 20 },
+	-- { Type = "BUILDING_COURTHOUSE", Amount = 2, PerCity = true, Cap = 30 },
+	{ Type = "BUILDING_KREMLIN",  Amount = 5, PerCity = false, Cap = 20 },
+	{ Type = "BUILDING_PENTAGON", Amount = 5, PerCity = false, Cap = 20 },
 }
 
 L.MAX_REDUCTION = 100       -- cap on total reduction from all sources
 
 ------------------------------------------------------------------
+-- PLAYER FILTERING
+------------------------------------------------------------------
+
+-- Major civ player IDs are exactly 0 .. MAX_MAJOR_CIVS-1. City-states and the barbarian player
+-- have higher IDs, so this check rejects them without ever touching the Players[] table.
+L.MAX_MAJOR = (GameDefines ~= nil and GameDefines.MAX_MAJOR_CIVS) or 22
+
+function L.IsMajorSlot(playerID)
+	return type(playerID) == "number" and playerID >= 0 and playerID < L.MAX_MAJOR
+end
+
+-- True if corruption applies to this player (alive major civ of an enabled class).
+function L.IsAffected(player)
+	if player == nil then return false end
+	if not player:IsMajorCiv() then return false end     -- excludes minors and barbarians
+	if not player:IsAlive() then return false end
+	if player:IsHuman() then return L.AFFECT_HUMANS == true end
+	return L.AFFECT_AI == true
+end
+
+------------------------------------------------------------------
 -- FUNCTIONS
 ------------------------------------------------------------------
+
+local function Clamp(v, lo, hi)
+	if v < lo then return lo end
+	if v > hi then return hi end
+	return v
+end
 
 -- UI only: localized display name for a tech/building type, falling back to the raw type string.
 local function NameOf(tableName, typeString)
@@ -105,37 +138,35 @@ function L.GetReduction(player)
 	return total
 end
 
--- Returns corruption (0-100, multiple of STEP), city count, total reduction, base (from cities).
+-- Returns corruption (0..MAX, multiple of STEP), city count, total reduction, base (from cities).
 function L.GetCorruptionForPlayer(player)
 	local cities = player:GetNumCities()
 	local base = (cities - L.FREE_CITIES) * L.PER_CITY
 	if base < 0 then base = 0 end
 	local reduction = L.GetReduction(player)
-	local raw = base - reduction
-	if raw < 0 then raw = 0 end
-	if raw > L.MAX then raw = L.MAX end
-	return math.floor(raw / L.STEP) * L.STEP, cities, reduction, base
+
+	local max = L.MAX
+	if max < 1 then max = 1 end
+	local step = L.STEP
+	if step < 1 then step = 1 end
+
+	local raw = Clamp(base - reduction, 0, max)
+	return math.floor(raw / step) * step, cities, reduction, base
 end
 
 function L.GetYieldPenalty(corruption)
-	local p = math.floor(corruption * L.MAX_YIELD_PENALTY / L.MAX + 0.5)
-	if p > 63 then p = 63 end
-	return p
+	local max = L.MAX
+	if max < 1 then max = 1 end
+	-- Round to nearest using a single division (integer inputs give identical results everywhere).
+	local p = math.floor((corruption * L.MAX_YIELD_PENALTY * 2 + max) / (2 * max))
+	return Clamp(p, 0, 63)
 end
 
 function L.GetHappinessPenalty(corruption)
-	local p = math.floor(corruption * L.MAX_HAPPY_PENALTY / L.MAX)
-	if p > 7 then p = 7 end
-	return p
-end
-
-function L.IsAffected(player)
-	if player == nil then return false end
-	if not player:IsAlive() then return false end
-	if player:IsBarbarian() or player:IsMinorCiv() then return false end
-	if not player:IsMajorCiv() then return false end
-	if player:IsHuman() then return L.AFFECT_HUMANS end
-	return L.AFFECT_AI
+	local max = L.MAX
+	if max < 1 then max = 1 end
+	local p = math.floor(corruption * L.MAX_HAPPY_PENALTY / max)
+	return Clamp(p, 0, 7)
 end
 
 -- UI only. Builds the full hover tooltip: sources, reductions, current effects.
