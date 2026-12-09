@@ -74,7 +74,7 @@ local CONFIG = {
 	MAP_H        = 320,        -- taller area = higher resolution (was 216)
 	MIN_CELL_PX  = 4,          -- smallest allowed hex width; below ~4px hexes stop looking like hexes
 	MAX_CELLS    = 5000,       -- hard cap on drawn hexes (keeps huge maps fast to build)
-	HEX_FILL     = 1.15,      -- >1.0 = hexes overlap their neighbours (no gaps); 1.0 = touching; <1.0 = gaps
+	HEX_FILL     = 1.35,      -- >1.0 = hexes overlap their neighbours (no gaps); 1.0 = touching; <1.0 = gaps
 
 	-- Region names drawn on the map over big groups of one ideology
 	SHOW_MAP_LABELS    = false, -- true = draw the ideology names on the map

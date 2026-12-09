@@ -1,132 +1,134 @@
 --==========================================================
--- AI Nuclear Retaliation (with fading top-of-screen banner)
---                 + Tactical strikes on massed armies/fleets
---                 (patched version)
+-- AI Nuclear Retaliation + Tactical strikes (hardened build 2)
 --
 -- PART 1 - RETALIATION
--- When an AI loses a city to a human (or another AI), it
--- announces a strike, then tries to nuke the captor's cities
--- on the following turn. Banners are drawn by the matching
--- .xml file (same name, same folder).
---
--- Targeting:
---  * Cities the AI has lost (this war or any earlier one), cities it
---    originally founded, and cities whose previous owner was the AI are
---    NEVER nuked, and neither is any target whose blast area touches one.
---  * Targets whose blast area holds non-hostile units/cities (own, allied,
---    neutral) are skipped.
---  * Among the remaining cities, the AI prefers the ones with the most
---    enemy units within UNIT_SEARCH_RADIUS tiles.
+-- When an AI loses a city to a human (or another AI), it announces a
+-- strike, then tries to nuke the captor's cities on the following turn.
 --
 -- PART 2 - TACTICAL STRIKES
 -- An AI that has EVER lost a city to a player remembers that player as a
--- "grudge". While at war with a grudge player, every
--- TACTICAL_SCAN_INTERVAL turns it scans that player's visible key units
--- for a massed group. If all conditions pass, the targeted player gets a
--- WARNING this turn, and the nuke is dropped at the start of the AI's NEXT
--- turn provided the group is still (about) there and conditions still hold.
+-- "grudge". While at war with a grudge player, every TACTICAL_SCAN_INTERVAL
+-- turns it scans for a massed group. The target gets a WARNING, and the nuke
+-- is dropped at the start of the AI's NEXT turn if conditions still hold.
 --
--- Notifications are plain engine ALERT MESSAGES (Events.GameplayAlertMessage).
--- There is no banner any more, so the matching .xml file is NOT needed.
--- Add this file to your mod as InGameUIAddin content, ONCE.
+-- Notifications are plain engine alert messages. No .xml file is needed.
 --
--- CHANGES IN THIS VERSION
---  * Banner popups removed; every notification is a one-line alert message.
---  * One city lost = one nuke. Stale/accumulated counters can no longer
---    inflate a strike; a new capture adds exactly one nuke to a plan.
---  * A nuke used by a city strike can never be reused by a tactical strike
---    on the same turn, and a tactical strike never runs on a turn the city
---    strike ran.
---  * Lost cities are remembered per AI and are protected from blast damage.
---  * Blast radius is read from the engine (GameDefines.NUKE_BLAST_RADIUS)
---    and used for all safety checks.
---  * Retaliation now has the same friendly-fire checks as tactical strikes.
---  * Strike state is updated after every launch and the turn logic is
---    wrapped in pcall, so an error can't cause half-applied state/re-launch.
---  * Save strings are sanitized; stale counters in old saves are discarded.
---  * Tactical re-check evaluates the WARNED spot instead of the global best.
---  * Hidden (invisible) units are not targeted or counted.
---  * Tactical scan: war check before nuke list; plot-bucketed grouping.
---  * DEBUG_LOG prints one line per launch so you can see which part of the
---    script fired a nuke (a nuke with NO log line came from the engine AI).
+-- CHANGES IN THIS BUILD (on top of the previous crash-fix build)
+--  * BUG: detonation alerts never appeared. MISSION_NUKE detonates
+--    immediately inside PushMission, so the NuclearDetonation event fired
+--    BEFORE the pending record / launch-ledger entry were created. Both are
+--    now recorded BEFORE the push and rolled back if the push fails.
+--  * Nuke units are re-resolved by ID (pAI:GetUnitByID) right before use, so
+--    a stale userdata (a unit killed/consumed earlier in the same loop) is
+--    never touched.
+--  * Per-turn cost: HasNukes (full unit scan) now only runs on turns where
+--    this script actually has work due for that player.
+--  * Dead players have their plans / tactical records dropped.
+--  * Loaded save data is validated (player IDs range-checked, counts
+--    clamped); GameDefines.MAX_MAJOR_CIVS has a fallback; xpcall has a
+--    fallback; all UI calls go through pcall.
+--  * All game-state decisions use only synced data (no active-player,
+--    locale, camera or UI state). Those are confined to alert text.
+--
+-- MULTIPLAYER NOTE
+--  State is kept in Modding.OpenSaveData(), which lives in the save file but
+--  is NOT network-synced. Every client runs the same events in the same order
+--  so the state stays identical, but a client that joins/reconnects mid-game
+--  from a different save than the others will have different script state.
+--  Start and reload multiplayer games from the same save on all machines.
 --==========================================================
-print("AINuke> loading script (tracing build)")
+print("AINuke> loading script (hardened build 2)")
 
 ------------------------- CONFIG -------------------------
-local MAX_NUKES_PER_STRIKE = 4    -- 1 city lost = 1 nuke ... 4+ cities = 4 nukes
-local RETRY_DELAY          = 5    -- turns to wait after an abandoned strike
-local MAX_RETRIES          = 10   -- stop retrying after this many
-local MAX_PREP_ATTEMPTS    = 3    -- max rebase turns before giving up for now
-local REBASE_RANGE_MULT    = 2    -- air rebase range = unit range * this
-local AI_VS_AI             = true -- AI also retaliates against AI captors
-local AI_ALERT_ONLY_IF_MET = true -- AI-vs-AI banners only for players who have met either civ
-local UNIT_SEARCH_RADIUS   = 2    -- tiles around a target city scanned for enemy units
-local SPARE_ORIGINAL_CITIES = true -- never nuke cities the striking AI originally founded, even if lost long ago
-local DEBUG_LOG            = true -- print one line per launch / skipped strike to the Lua log
-local DEBUG_TRACE          = true -- breadcrumb trace: a line BEFORE every risky engine/UI call. The LAST "AINuke>" line in Lua.log before a crash shows where it died
-local TRACE_UNITS          = true -- also trace per-unit / per-plot calls (verbose, but only on strike/scan turns)
-local TRACE_EVERY_TURN     = true -- one line per PlayerDoTurn, so you can tell if the crash happened after this script returned
-local BLAST_SAFETY_MARGIN  = 1    -- extra tiles added to every blast-area SAFETY check (friendlies, protected cities, own territory), in case the real blast is wider than the engine value
-local USE_CANNUKE_PRECHECK = true -- ask the engine (unit:CanNukeAt) before counting a launch. If nukes stop firing entirely, set false
+local MAX_NUKES_PER_STRIKE = 4
+local RETRY_DELAY          = 5
+local MAX_RETRIES          = 10
+local MAX_PREP_ATTEMPTS    = 3
+local REBASE_RANGE_MULT    = 2
+local AI_VS_AI             = true
+local AI_ALERT_ONLY_IF_MET = true
+local UNIT_SEARCH_RADIUS   = 2
+local SPARE_ORIGINAL_CITIES = true
+local DEBUG_LOG            = true   -- one line per launch / skipped strike
+local DEBUG_TRACE          = false  -- breadcrumb trace before risky calls (turn on only to hunt a crash)
+local TRACE_UNITS          = false  -- also per-unit / per-plot trace (very verbose)
+local TRACE_EVERY_TURN     = false
+local BLAST_SAFETY_MARGIN  = 1
+local USE_CANNUKE_PRECHECK = true   -- if nukes stop firing entirely, set false
+local PROTECT_THIRD_PARTY_TERRITORY = true -- skip blast areas touching borders of teams not at war with the AI
 
--- Retaliation safety (blast-area checks for city strikes)
-local RETALIATION_SAFETY_RADIUS         = 1     -- tiles around the target checked (raised to the engine blast radius if larger)
-local RETALIATION_MAX_FRIENDLY          = 0     -- non-hostile units allowed in that area before the target is skipped
-local RETALIATION_PROTECT_OWN_TERRITORY = false -- skip targets whose blast area touches the launcher's own territory
+-- Retaliation safety
+local RETALIATION_SAFETY_RADIUS         = 1
+local RETALIATION_MAX_FRIENDLY          = 0
+local RETALIATION_PROTECT_OWN_TERRITORY = false
 
--- Tactical strikes on massed armies / fleets
-local TACTICAL_ENABLED            = true  -- master switch for the whole tactical feature
-local TACTICAL_SCAN_INTERVAL      = 15    -- turns between scans (per AI; staggered by player ID)
-local TACTICAL_GROUP_RADIUS       = 2     -- tiles: key units within this radius of each other count as one group
-local TACTICAL_MIN_GROUP_UNITS    = 3     -- KEY units needed inside the group radius (escorts are not counted)
-local TACTICAL_BLAST_RADIUS       = 1     -- tiles hit by the nuke (raised to the engine blast radius if larger)
-local TACTICAL_MIN_UNITS_IN_BLAST = 2     -- KEY units that must actually be inside the blast (don't waste a nuke)
-local TACTICAL_FRIENDLY_RADIUS    = 2     -- tiles around the aim point checked for friendly units/cities
-local TACTICAL_MAX_FRIENDLY       = 0     -- strike cancelled if MORE than this many friendly units are in the area
-local TACTICAL_INCLUDE_LAND       = true  -- consider land armies
-local TACTICAL_INCLUDE_SEA        = true  -- consider fleets
-local TACTICAL_IGNORE_UNITS_IN_CITIES = true -- units in cities are not "groups" (retaliation handles cities)
-local TACTICAL_REQUIRE_VISIBLE    = true  -- the AI only sees units on plots visible to its team (and not invisible units)
-local TACTICAL_MAX_UNITS_SCANNED  = 300   -- safety cap on units examined per target per scan
-local TACTICAL_MAX_SCAN_RANGE     = 15    -- only units within this many tiles (and within the nuke's own range) of one of the AI's nukes are scanned; keep below 16
-local TACTICAL_SCAN_TARGET_TERRITORY = true  -- scan plots owned by the player being hit
-local TACTICAL_SCAN_UNOWNED_LAND    = false -- scan unowned land (wilderness). OFF: units there are ignored
-local TACTICAL_SCAN_UNOWNED_WATER   = true  -- scan unowned open water. Leave ON or fleets at sea are never found
--- (plots owned by anyone else - other civs, city-states, the AI itself - are never scanned)
+-- Tactical strikes
+local TACTICAL_ENABLED            = true
+local TACTICAL_SCAN_INTERVAL      = 10
+local TACTICAL_GROUP_RADIUS       = 2
+local TACTICAL_MIN_GROUP_UNITS    = 3
+local TACTICAL_BLAST_RADIUS       = 1
+local TACTICAL_MIN_UNITS_IN_BLAST = 2
+local TACTICAL_FRIENDLY_RADIUS    = 2
+local TACTICAL_MAX_FRIENDLY       = 0
+local TACTICAL_INCLUDE_LAND       = true
+local TACTICAL_INCLUDE_SEA        = true
+local TACTICAL_IGNORE_UNITS_IN_CITIES = true
+local TACTICAL_REQUIRE_VISIBLE    = true
+local TACTICAL_MAX_UNITS_SCANNED  = 300
+local TACTICAL_MAX_SCAN_RANGE     = 18
+local TACTICAL_SCAN_TARGET_TERRITORY = true
+local TACTICAL_SCAN_UNOWNED_LAND    = false
+local TACTICAL_SCAN_UNOWNED_WATER   = true
 
--- Which units count as "key" units (see original notes: UnitCombat class names for land, unit TYPE names for naval)
-local TACTICAL_LAND_COMBAT_CLASSES = { "UNITCOMBAT_MELEE", "UNITCOMBAT_SIEGE" }
-local TACTICAL_NAVAL_UNIT_TYPES    = { "UNIT_BATTLESHIP", "UNIT_CARRIER" }
-local TACTICAL_NUKE_RESERVE       = 0     -- nukes the AI keeps back (never used tactically)
-local TACTICAL_RETARGET_RADIUS    = 2     -- on strike turn, nuke the group if it is still within this many tiles of the warned spot
-local TACTICAL_PROTECT_OWN_TERRITORY = true -- NEVER drop a tactical nuke if the aim area touches the launcher's own territory
-local TACTICAL_OWN_TERRITORY_RADIUS  = 1    -- tiles around the aim point checked for own territory (raised to the blast radius if larger)
+-- Combat class names (land) and unit type names (naval). Unknown names are reported and skipped.
+local TACTICAL_LAND_COMBAT_CLASSES = { "UNITCOMBAT_MELEE", "UNITCOMBAT_SIEGE", "UNITCOMBAT_GUN", "UNITCOMBAT_ARMOR" }
+local TACTICAL_NAVAL_UNIT_TYPES    = { "UNIT_BATTLESHIP", "UNIT_FUTURE_BATTLESHIP", "UNIT_CARRIER", "UNIT_AMERICAN_NIMITZ", "UNIT_NUCLEAR_CARRIER", "UNIT_SUPER_CARRIER" }
+local TACTICAL_NUKE_RESERVE       = 0
+local TACTICAL_RETARGET_RADIUS    = 2
+local TACTICAL_PROTECT_OWN_TERRITORY = true
+local TACTICAL_OWN_TERRITORY_RADIUS  = 1
 
--- Alert messages (the strikes themselves are unaffected by these)
-local SHOW_PREPARING_ALERT        = true  -- "X is preparing a nuclear strike after Y captured Z"
-local SHOW_DETONATION_ALERT       = true  -- "Nuclear detonation over ..." (sent when the detonation event fires)
-local SHOW_TACTICAL_WARNING_ALERT = true   -- warning to the player whose forces are about to be nuked
-local TACTICAL_WARNING_LOOKAT     = true  -- also move the camera to the threatened spot (extra UI call; keep false while hunting crashes)
+-- Alerts
+local SHOW_PREPARING_ALERT        = true
+local SHOW_DETONATION_ALERT       = true
+local SHOW_TACTICAL_WARNING_ALERT = true
+local TACTICAL_WARNING_LOOKAT     = false -- camera move is a risky UI call during turn processing
 local SAVE_KEY         = "AINukesStrike_State_v1"
 local GRUDGE_KEY       = "AINukesStrike_Grudges_v1"
 local TACTICAL_KEY     = "AINukesStrike_Tactical_v1"
 local LOST_KEY         = "AINukesStrike_LostCities_v1"
 -----------------------------------------------------------
 
-local PHASE_ALERT = 1   -- waiting to (re)announce
-local PHASE_ACT   = 2   -- announced; launch / rebase on this turn
+local PHASE_ALERT = 1
+local PHASE_ACT   = 2
 
 local PlotDistance = Map.PlotDistance
 local PlotXYWithRangeCheck = Map.PlotXYWithRangeCheck
 local mathFloor, mathMax, mathMin = math.floor, math.max, math.min
 
--- Effective radii: never smaller than what the engine's nuke really hits.
+-- Some builds do not expose xpcall; degrade to pcall rather than failing at load.
+local xpcall = xpcall or function(f, handler)
+    local ok, e = pcall(f)
+    if ok then return true end
+    local okh, msg = pcall(handler, e)
+    return false, okh and msg or tostring(e)
+end
+
+local MAX_CIVS = tonumber(GameDefines.MAX_MAJOR_CIVS) or 22
 local ENGINE_BLAST = tonumber(GameDefines.NUKE_BLAST_RADIUS) or 1
 local BLAST_T      = mathMax(TACTICAL_BLAST_RADIUS, ENGINE_BLAST)
 local GROUP_R      = mathMax(TACTICAL_GROUP_RADIUS, BLAST_T)
 local FRIENDLY_R   = mathMax(TACTICAL_FRIENDLY_RADIUS, BLAST_T + BLAST_SAFETY_MARGIN)
 local OWN_TERR_R   = mathMax(TACTICAL_OWN_TERRITORY_RADIUS, BLAST_T + BLAST_SAFETY_MARGIN)
 local RETAL_R      = mathMax(RETALIATION_SAFETY_RADIUS, ENGINE_BLAST + BLAST_SAFETY_MARGIN)
+
+local TRACE_ON  = DEBUG_TRACE
+local TRACE_U_ON = DEBUG_TRACE and TRACE_UNITS
+
+local function ValidCivID(id)
+    return type(id) == "number" and id >= 0 and id < MAX_CIVS and id == mathFloor(id)
+end
 
 local function Log(msg)
     if DEBUG_LOG then print("AI Nuclear Retaliation: " .. msg) end
@@ -135,29 +137,26 @@ Log("engine nuke blast radius = " .. tostring(ENGINE_BLAST))
 
 local traceTag = ""
 local function Trace(msg)
-    if DEBUG_TRACE then print("AINuke> " .. traceTag .. msg) end
+    if TRACE_ON then print("AINuke> " .. traceTag .. msg) end
 end
 local function TraceU(msg)
-    if DEBUG_TRACE and TRACE_UNITS then print("AINuke>   " .. traceTag .. msg) end
+    if TRACE_U_ON then print("AINuke>   " .. traceTag .. msg) end
 end
-Trace("config: blast=" .. tostring(ENGINE_BLAST) .. " tactical=" .. tostring(TACTICAL_ENABLED)
-      .. " alerts(prep/det/warn)=" .. tostring(SHOW_PREPARING_ALERT) .. "/" .. tostring(SHOW_DETONATION_ALERT)
-      .. "/" .. tostring(SHOW_TACTICAL_WARNING_ALERT)
-      .. " canNukePrecheck=" .. tostring(USE_CANNUKE_PRECHECK))
 
--- Synced game-logic state (saved with the game, see Persist/LoadState)
-local plans    = {}         -- [aiID] = { phase, turn, target, remaining, preps, retries, cityKey, cityX, cityY }
-local grudges  = {}         -- [aiID] = { [playerID] = true } players this AI has lost a city to, ever
-local tactical = {}         -- [aiID] = { turn, target, x, y } warned tactical strike awaiting execution
-local lostCities = {}       -- [aiID] = { {x=,y=}, ... } cities this AI lost by conquest and has not retaken
-local spent    = {}         -- [owner*1000000+unitID] = turn the unit was committed (same-turn only, not saved)
+-- Synced game-logic state
+local plans    = {}
+local grudges  = {}
+local tactical = {}
+local lostCities = {}
+local spent    = {}   -- [owner*1000000+unitID] = turn committed (same-turn only, not saved)
+local spentTurn = -1
 local dirtyPlans, dirtyTac = false, false
 
--- Local, UI-only state (never read by game logic)
-local pendingStrikes = {}   -- launched nukes waiting to detonate
+-- UI-only state (never read by game logic)
+local pendingStrikes = {}
 local HAS_DETONATION_EVENT = (GameEvents.NuclearDetonation ~= nil)
 
--- Cache which unit types are nukes (done once at load)
+-- Cache which unit types are nukes
 local nukeTypes = {}
 for row in GameInfo.Units() do
     if (row.NukeDamageLevel and row.NukeDamageLevel > 0)
@@ -169,7 +168,7 @@ for row in GameInfo.Units() do
 end
 
 ----------------------------------------------------------
--- Lost-city memory (small arrays, linear scans, fixed order)
+-- Lost-city memory
 ----------------------------------------------------------
 local function IsLostCity(iAI, x, y)
     local l = lostCities[iAI]
@@ -201,8 +200,6 @@ local function RemoveLostCity(iAI, x, y)
     return removed
 end
 
--- A city the striking AI must never damage: lost by it (any war), originally
--- founded by it (optional), or last owned by it.
 local function IsSparedCity(city, iAI, x, y)
     if SPARE_ORIGINAL_CITIES and city:GetOriginalOwner() == iAI then return true end
     if city.GetPreviousOwner and city:GetPreviousOwner() == iAI then return true end
@@ -210,15 +207,7 @@ local function IsSparedCity(city, iAI, x, y)
 end
 
 ----------------------------------------------------------
--- Persistence (keeps every client's logic state identical
--- across save/load and rejoin). Safe no-op if unavailable.
--- All reads/writes go through ReadBlob/WriteBlob so the backend
--- can be swapped in one place if you ever need to.
--- Record layout: id,(unused),phase,turn,target,remaining,
---                preps,retries,cityKey,cityX,cityY
--- Grudges:  id:target|target|...;id:target|...
--- Tactical: id,turn,target,x,y;...
--- Lost:     id:x_y|x_y;id:x_y;...
+-- Persistence
 ----------------------------------------------------------
 local function ReadBlob(key)
     Trace("ReadBlob " .. key)
@@ -228,7 +217,7 @@ local function ReadBlob(key)
 end
 
 local function WriteBlob(key, value)
-    Trace("WriteBlob " .. key .. " (" .. #tostring(value) .. " chars)")
+    Trace("WriteBlob " .. key)
     pcall(function() Modding.OpenSaveData().SetValue(key, value) end)
 end
 
@@ -238,7 +227,7 @@ end
 
 local function Persist()
     local parts = {}
-    for id = 0, GameDefines.MAX_MAJOR_CIVS - 1 do
+    for id = 0, MAX_CIVS - 1 do
         local p = plans[id]
         if p then
             parts[#parts + 1] = table.concat({
@@ -255,7 +244,7 @@ end
 
 local function PersistTactical()
     local g, t, lc = {}, {}, {}
-    local maxID = GameDefines.MAX_MAJOR_CIVS - 1
+    local maxID = MAX_CIVS - 1
     for id = 0, maxID do
         local gt = grudges[id]
         if gt then
@@ -284,19 +273,20 @@ end
 local function LoadState()
     pcall(function()
         local s = ReadBlob(SAVE_KEY)
-        if not s or s == "" then return end
+        if type(s) ~= "string" or s == "" then return end
         for rec in string.gmatch(s, "[^;]+") do
             local f = {}
             for v in string.gmatch(rec .. ",", "([^,]*),") do f[#f + 1] = v end
             local id = tonumber(f[1])
-            if id and id >= 0 then
-                -- f[2] was the old "captures" counter; it is deliberately ignored now
+            if ValidCivID(id) then
                 local phase, target = tonumber(f[3]) or 0, tonumber(f[5]) or -1
                 local remaining = mathMin(tonumber(f[6]) or 0, MAX_NUKES_PER_STRIKE)
-                if phase > 0 and target >= 0 and remaining > 0 then
+                if (phase == PHASE_ALERT or phase == PHASE_ACT)
+                   and ValidCivID(target) and remaining > 0 then
                     plans[id] = { phase = phase, turn = tonumber(f[4]) or 0, target = target,
-                                  remaining = remaining, preps = tonumber(f[7]) or 0,
-                                  retries = tonumber(f[8]) or 0,
+                                  remaining = remaining,
+                                  preps = mathMin(tonumber(f[7]) or 0, MAX_PREP_ATTEMPTS),
+                                  retries = mathMin(tonumber(f[8]) or 0, MAX_RETRIES),
                                   cityKey = (f[9] and f[9] ~= "") and f[9] or nil,
                                   cityX = tonumber(f[10]), cityY = tonumber(f[11]) }
                 end
@@ -306,37 +296,44 @@ local function LoadState()
 
     pcall(function()
         local g = ReadBlob(GRUDGE_KEY)
-        if g and g ~= "" then
+        if type(g) == "string" and g ~= "" then
             for rec in string.gmatch(g, "[^;]+") do
                 local id, list = string.match(rec, "^(%d+):(.*)$")
                 id = tonumber(id)
-                if id and list then
+                if ValidCivID(id) and list then
                     local gt = {}
-                    for v in string.gmatch(list, "%d+") do gt[tonumber(v)] = true end
+                    for v in string.gmatch(list, "%d+") do
+                        local tid = tonumber(v)
+                        if ValidCivID(tid) then gt[tid] = true end
+                    end
                     grudges[id] = gt
                 end
             end
         end
+    end)
 
+    pcall(function()
         local t = ReadBlob(TACTICAL_KEY)
-        if t and t ~= "" then
+        if type(t) == "string" and t ~= "" then
             for rec in string.gmatch(t, "[^;]+") do
                 local f = {}
                 for v in string.gmatch(rec .. ",", "([^,]*),") do f[#f + 1] = v end
                 local id, turn, target = tonumber(f[1]), tonumber(f[2]), tonumber(f[3])
                 local x, y = tonumber(f[4]), tonumber(f[5])
-                if id and turn and target and x and y then
+                if ValidCivID(id) and ValidCivID(target) and turn and x and y then
                     tactical[id] = { turn = turn, target = target, x = x, y = y }
                 end
             end
         end
+    end)
 
+    pcall(function()
         local l = ReadBlob(LOST_KEY)
-        if l and l ~= "" then
+        if type(l) == "string" and l ~= "" then
             for rec in string.gmatch(l, "[^;]+") do
                 local id, list = string.match(rec, "^(%d+):(.*)$")
                 id = tonumber(id)
-                if id and list then
+                if ValidCivID(id) and list then
                     local arr = {}
                     for x, y in string.gmatch(list, "(%d+)_(%d+)") do
                         arr[#arr + 1] = { x = tonumber(x), y = tonumber(y) }
@@ -367,7 +364,6 @@ local function CityName(key, fallback)
     return fallback
 end
 
--- Civ's own "real population" figure (pop^2.8 * 1000), with a fallback formula
 local function RealPop(city)
     local ok, v = pcall(city.GetRealPopulation, city)
     if ok and v then return v end
@@ -380,27 +376,37 @@ local function FormatNumber(n)
     return (out:gsub("^,", ""))
 end
 
-local function SpentKey(unit)
-    return unit:GetOwner() * 1000000 + unit:GetID()
+local function MakeSpentKey(owner, id)
+    return owner * 1000000 + id
 end
 
-local launchLedger = {}   -- nukes THIS script launched: { iAI, x, y, turn, kind }
+local launchLedger = {}
+-- Returns the record so the caller can roll it back if the launch fails.
 local function RecordLaunch(iAI, x, y, kind)
-    launchLedger[#launchLedger + 1] = { iAI = iAI, x = x, y = y, turn = Game.GetGameTurn(), kind = kind }
+    local rec = { iAI = iAI, x = x, y = y, turn = Game.GetGameTurn(), kind = kind }
+    launchLedger[#launchLedger + 1] = rec
     if #launchLedger > 24 then table.remove(launchLedger, 1) end
+    return rec
 end
 
-local function MarkSpent(unit)
-    spent[SpentKey(unit)] = Game.GetGameTurn()
+local function RollbackLaunch(rec)
+    if launchLedger[#launchLedger] == rec then
+        launchLedger[#launchLedger] = nil
+    end
 end
 
--- Nukes that are still available: not already committed this turn and not dying.
+-- Takes plain values (never a unit object), so it is safe to call after a nuke is pushed.
+local function MarkSpentKey(key)
+    spent[key] = Game.GetGameTurn()
+end
+
 local function GetNukes(pPlayer)
     local list, turn = {}, Game.GetGameTurn()
-    Trace("GetNukes: iterating units of player " .. tostring(pPlayer:GetID()))
+    local pid = pPlayer:GetID()
+    Trace("GetNukes: player " .. tostring(pid))
     for unit in pPlayer:Units() do
         if nukeTypes[unit:GetUnitType()]
-           and spent[SpentKey(unit)] ~= turn
+           and spent[MakeSpentKey(pid, unit:GetID())] ~= turn
            and not (unit.IsDelayedDeath and unit:IsDelayedDeath()) then
             list[#list + 1] = unit
         end
@@ -409,26 +415,27 @@ local function GetNukes(pPlayer)
     return list
 end
 
--- Engine check that a nuke can hit a plot (guarded: if the method is missing or
--- errors we assume yes, so a missing API can never block all strikes).
+local function HasNukes(pPlayer)
+    if not pPlayer then return false end
+    for unit in pPlayer:Units() do
+        if nukeTypes[unit:GetUnitType()] then return true end
+    end
+    return false
+end
+
 local function CanNukeTarget(unit, x, y)
     if not USE_CANNUKE_PRECHECK or not unit.CanNukeAt then return true end
-    TraceU("CanNukeAt: unit " .. unit:GetID() .. " -> (" .. x .. "," .. y .. ")")
     local ok, r = pcall(unit.CanNukeAt, unit, x, y)
-    TraceU("CanNukeAt returned ok=" .. tostring(ok) .. " r=" .. tostring(r))
     if not ok then return true end
     return r and true or false
 end
 
--- True if the unit is invisible to that team (guarded against a missing method).
 local function HiddenFrom(unit, teamID)
     if not unit.IsInvisible then return false end
-    TraceU("IsInvisible: unit " .. unit:GetID() .. " team " .. tostring(teamID))
     local ok, r = pcall(unit.IsInvisible, unit, teamID, false)
     return (ok and r) and true or false
 end
 
--- The AI's own cities (positions only)
 local function GetCityList(pPlayer)
     local list = {}
     for city in pPlayer:Cities() do
@@ -437,8 +444,6 @@ local function GetCityList(pPlayer)
     return list
 end
 
--- Cities of the captor that may be hit: never the city just captured, never a
--- city the AI lost / founded / last owned.
 local function BuildTargets(pTarget, iAI, plan)
     local list = {}
     for city in pTarget:Cities() do
@@ -452,8 +457,6 @@ local function BuildTargets(pTarget, iAI, plan)
     return list
 end
 
--- Number of visible units belonging to teams at war with the AI within
--- UNIT_SEARCH_RADIUS of a plot. Fixed loop order and a plain count.
 local function CountEnemyUnits(x, y, aiTeam, aiTeamID)
     local R     = UNIT_SEARCH_RADIUS
     local count = 0
@@ -473,21 +476,15 @@ local function CountEnemyUnits(x, y, aiTeam, aiTeamID)
     return count
 end
 
--- Blast-area scan used by BOTH strike types.
---   friendly   = number of units NOT at war with the AI within friendlyR
---   cityBlocked= a non-hostile city within friendlyR
---   spared     = a city the AI must not damage within spareR
 local function AreaScan(x, y, friendlyR, spareR, iAI, aiTeam)
     local R = mathMax(friendlyR, spareR)
     local count, cityBlocked, spared = 0, false, false
-    TraceU("AreaScan at (" .. x .. "," .. y .. ") R=" .. R)
     for dx = -R, R do
         for dy = -R, R do
             local plot = PlotXYWithRangeCheck(x, y, dx, dy, R)
             if plot then
                 local px, py = plot:GetX(), plot:GetY()
                 local d = PlotDistance(x, y, px, py)
-                TraceU("  plot (" .. px .. "," .. py .. ") IsCity/GetPlotCity/units")
                 local isCity = plot:IsCity()
                 local city = isCity and plot:GetPlotCity() or nil
                 if d <= friendlyR then
@@ -510,8 +507,6 @@ local function AreaScan(x, y, friendlyR, spareR, iAI, aiTeam)
     return count, cityBlocked, spared
 end
 
--- True if any plot within R of the point is owned by the AI's team. plot:GetTeam()
--- is synced map state (-1 = unowned), so this is deterministic.
 local function TouchesOwnTerritory(x, y, aiTeamID, R)
     for dx = -R, R do
         for dy = -R, R do
@@ -522,8 +517,26 @@ local function TouchesOwnTerritory(x, y, aiTeamID, R)
     return false
 end
 
+-- True if any plot in the area is owned by a team that is neither the AI nor at war with it.
+-- Hitting those borders can make the engine declare war mid-turn.
+local function TouchesThirdPartyTerritory(x, y, aiTeamID, aiTeam, R)
+    if not PROTECT_THIRD_PARTY_TERRITORY then return false end
+    for dx = -R, R do
+        for dy = -R, R do
+            local plot = PlotXYWithRangeCheck(x, y, dx, dy, R)
+            if plot then
+                local o = plot:GetTeam()
+                if o ~= -1 and o ~= aiTeamID and not aiTeam:IsAtWar(o) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 ----------------------------------------------------------
--- Tactical strike helpers (synced game logic, deterministic)
+-- Tactical strike helpers
 ----------------------------------------------------------
 local landClassIDs, navalTypeIDs = {}, {}
 for i = 1, #TACTICAL_LAND_COMBAT_CLASSES do
@@ -556,15 +569,12 @@ local function InNukeReach(reach, x, y)
     return false
 end
 
--- Collect the target's KEY units, bucketed by plot: parallel arrays of distinct
--- plots (first-seen order) with a unit count per plot, plus the total.
 local function GatherTargetUnits(pTarget, aiTeamID, reach)
     local targetTeamID = pTarget:GetTeam()
     local px, py, pc, np, total = {}, {}, {}, 0, 0
     local index = {}
-    Trace("Gather: iterating units of player " .. tostring(pTarget:GetID()))
+    Trace("Gather: player " .. tostring(pTarget:GetID()))
     for unit in pTarget:Units() do
-        TraceU("unit id " .. unit:GetID() .. " type/combat-class")
         local isKey = false
         if TACTICAL_INCLUDE_SEA and navalTypeIDs[unit:GetUnitType()] then
             isKey = true
@@ -572,13 +582,12 @@ local function GatherTargetUnits(pTarget, aiTeamID, reach)
             isKey = true
         end
 
-        if isKey then
+        if isKey and not (unit.IsDelayedDeath and unit:IsDelayedDeath()) then
             local x, y = unit:GetX(), unit:GetY()
-            TraceU("  key unit at (" .. x .. "," .. y .. ") reach check + plot queries")
             if InNukeReach(reach, x, y) then
                 local plot = Map.GetPlot(x, y)
                 if plot and not (TACTICAL_IGNORE_UNITS_IN_CITIES and plot:IsCity()) then
-                    local owner = plot:GetTeam()   -- -1 = unowned
+                    local owner = plot:GetTeam()
                     local allowed = false
                     if owner == targetTeamID then
                         allowed = TACTICAL_SCAN_TARGET_TERRITORY
@@ -589,7 +598,6 @@ local function GatherTargetUnits(pTarget, aiTeamID, reach)
                             allowed = TACTICAL_SCAN_UNOWNED_LAND
                         end
                     end
-                    TraceU("    owner=" .. tostring(owner) .. " allowed=" .. tostring(allowed) .. " -> visibility check")
                     if allowed and (not TACTICAL_REQUIRE_VISIBLE
                                     or (plot:IsVisible(aiTeamID, false) and not HiddenFrom(unit, aiTeamID))) then
                         local k = x * 100000 + y
@@ -612,7 +620,6 @@ local function GatherTargetUnits(pTarget, aiTeamID, reach)
     return px, py, pc, np, total
 end
 
--- A nuke from the list that can reach the plot right now (closest wins; first on ties).
 local function FindNukeInRange(nukes, x, y)
     if #nukes <= TACTICAL_NUKE_RESERVE then return nil end
     local best, bestD
@@ -626,10 +633,6 @@ local function FindNukeInRange(nukes, x, y)
     return best
 end
 
--- Find the best aim point against one target player, or nil.
--- anchorX/anchorY (optional): only consider aim points within
--- TACTICAL_RETARGET_RADIUS of that spot (used when executing a warned strike).
--- Returns x, y, groupCount, blastCount
 local function FindTacticalGroup(pAI, pTarget, nukes, reach, anchorX, anchorY)
     local aiTeamID = pAI:GetTeam()
     local aiTeam   = Teams[aiTeamID]
@@ -654,7 +657,8 @@ local function FindTacticalGroup(pAI, pTarget, nukes, reach, anchorX, anchorY)
             if group >= TACTICAL_MIN_GROUP_UNITS
                and blast >= TACTICAL_MIN_UNITS_IN_BLAST
                and (not bx or blast > bBlast or (blast == bBlast and group > bGroup)) then
-                if not (TACTICAL_PROTECT_OWN_TERRITORY and TouchesOwnTerritory(cx, cy, aiTeamID, OWN_TERR_R)) then
+                if not (TACTICAL_PROTECT_OWN_TERRITORY and TouchesOwnTerritory(cx, cy, aiTeamID, OWN_TERR_R))
+                   and not TouchesThirdPartyTerritory(cx, cy, aiTeamID, aiTeam, FRIENDLY_R) then
                     local friendly, cityBlocked, spared = AreaScan(cx, cy, FRIENDLY_R, BLAST_T + BLAST_SAFETY_MARGIN, iAI, aiTeam)
                     if friendly <= TACTICAL_MAX_FRIENDLY and not cityBlocked and not spared
                        and FindNukeInRange(nukes, cx, cy) then
@@ -667,15 +671,13 @@ local function FindTacticalGroup(pAI, pTarget, nukes, reach, anchorX, anchorY)
     return bx, by, bGroup, bBlast
 end
 
--- Scan every grudge player this AI is currently at war with; best overall wins.
--- The war check happens BEFORE the (expensive) nuke list is built.
 local function ScanForTactical(iAI, pAI)
     local gt = grudges[iAI]
     if not gt then return nil end
 
     local aiTeam = Teams[pAI:GetTeam()]
     local ids, ni = {}, 0
-    for id = 0, GameDefines.MAX_MAJOR_CIVS - 1 do
+    for id = 0, MAX_CIVS - 1 do
         if gt[id] then
             local pT = Players[id]
             if pT and pT:IsAlive() and aiTeam:IsAtWar(pT:GetTeam()) then
@@ -708,10 +710,8 @@ end
 ----------------------------------------------------------
 local function SendAlert(text)
     if not Events.GameplayAlertMessage then return end
-    Trace("UI: calling Events.GameplayAlertMessage")
-    -- the alert line is single-line: no [NEWLINE] markup
+    Trace("UI: GameplayAlertMessage")
     Events.GameplayAlertMessage((text:gsub("%[NEWLINE%]", " ")))
-    Trace("UI: GameplayAlertMessage returned")
 end
 
 local function IsVisibleToLocal(iAI, iTarget)
@@ -732,8 +732,6 @@ local function QueuePreparing(iAI, plan)
               .. CityName(plan.cityKey, "one of its cities") .. ".")
 end
 
--- Pre-emptive warning: shown only to the player (and teammates) whose forces
--- are about to be hit.
 local function QueueTacticalWarning(iAI, rec)
     if not SHOW_TACTICAL_WARNING_ALERT then return end
     local iActive = Game.GetActivePlayer()
@@ -747,10 +745,8 @@ local function QueueTacticalWarning(iAI, rec)
               .. rec.x .. ", " .. rec.y .. "). It launches at the start of next turn - disperse your units now!")
 
     if TACTICAL_WARNING_LOOKAT then
-        Trace("UI: calling UI.LookAt")
         local plot = Map.GetPlot(rec.x, rec.y)
         if plot then UI.LookAt(plot) end
-        Trace("UI: LookAt returned")
     end
 end
 
@@ -769,17 +765,12 @@ local function QueueDetonation(rec)
 end
 
 local function SafeUI(fn, a, b)
-    local label = (fn == QueuePreparing and "QueuePreparing")
-                  or (fn == QueueTacticalWarning and "QueueTacticalWarning")
-                  or (fn == QueueDetonation and "QueueDetonation") or "ui"
-    Trace("UI begin: " .. label)
     local ok, err = pcall(fn, a, b)
-    Trace("UI end: " .. label .. " ok=" .. tostring(ok))
     if not ok then print("AI Nuclear Retaliation (alert): " .. tostring(err)) end
 end
 
 ----------------------------------------------------------
--- Strike execution (synced game logic)
+-- Strike execution
 ----------------------------------------------------------
 local function PrunePending(turn)
     for i = #pendingStrikes, 1, -1 do
@@ -799,12 +790,14 @@ local function ScheduleRetry(iAI, plan, turn)
     plan.preps = 0
 end
 
--- Is this target city safe to hit (blast area free of friendlies and protected cities)?
 local function TargetIsSafe(tc, iAI, aiTeam, aiTeamID)
     local friendly, cityBlocked, spared = AreaScan(tc.x, tc.y, RETAL_R, RETAL_R, iAI, aiTeam)
     if spared or cityBlocked then return false end
     if friendly > RETALIATION_MAX_FRIENDLY then return false end
     if RETALIATION_PROTECT_OWN_TERRITORY and TouchesOwnTerritory(tc.x, tc.y, aiTeamID, RETAL_R) then
+        return false
+    end
+    if TouchesThirdPartyTerritory(tc.x, tc.y, aiTeamID, aiTeam, RETAL_R) then
         return false
     end
     return true
@@ -825,7 +818,12 @@ local function ExecutePlan(iAI, plan, turn)
     local nukes = GetNukes(pAI)
     if #nukes == 0 then ClearPlan(iAI) return end
 
-    Trace("ExecutePlan: BuildTargets")
+    -- Remember only IDs; every unit is re-resolved right before it is used, so a unit
+    -- that was consumed/killed earlier in this call is never touched through a stale handle.
+    local nukeIDs = {}
+    for n = 1, #nukes do nukeIDs[n] = nukes[n]:GetID() end
+    nukes = nil
+
     local targets = BuildTargets(pTarget, iAI, plan)
     Trace("ExecutePlan: " .. #targets .. " candidate target(s)")
     if #targets == 0 then ClearPlan(iAI) return end
@@ -838,10 +836,8 @@ local function ExecutePlan(iAI, plan, turn)
     local used     = {}
     local assigned = {}
 
-    -- Safety is evaluated lazily, once per target
     local function Safe(tc)
         if tc.safe == nil then
-            Trace("ExecutePlan: safety check (" .. tc.x .. "," .. tc.y .. ")")
             tc.safe = TargetIsSafe(tc, iAI, aiTeam, aiTeamID)
             if not tc.safe then
                 Log("AI " .. iAI .. " skips (" .. tc.x .. "," .. tc.y .. "): blast area not safe")
@@ -851,116 +847,138 @@ local function ExecutePlan(iAI, plan, turn)
     end
 
     -- Pass 1: launch every nuke that already has a target in range
-    for n = 1, #nukes do
+    for n = 1, #nukeIDs do
         if plan.remaining <= 0 then break end
-        local unit  = nukes[n]
-        local range = unit:Range()
-        local ux, uy = unit:GetX(), unit:GetY()
+        local uid  = nukeIDs[n]
+        local unit = pAI:GetUnitByID(uid)
+        if unit and not (unit.IsDelayedDeath and unit:IsDelayedDeath()) then
+            -- Cache everything we need from the unit BEFORE it is ordered to nuke.
+            local uowner = unit:GetOwner()
+            local range = unit:Range()
+            local ux, uy = unit:GetX(), unit:GetY()
 
-        local skip = {}
-        local best
-        for _ = 1, 4 do   -- a few tries in case the engine refuses a target
-            best = nil
-            local bestCount, bestUnits, bestPop
-            for t = 1, #targets do
-                local tc = targets[t]
-                if not skip[t] and PlotDistance(ux, uy, tc.x, tc.y) <= range and Safe(tc) then
-                    if not tc.units then
-                        Trace("ExecutePlan: CountEnemyUnits (" .. tc.x .. "," .. tc.y .. ")")
-                        tc.units = CountEnemyUnits(tc.x, tc.y, aiTeam, aiTeamID)
-                    end
-                    local c = assigned[t] or 0
-                    if not best
-                       or c < bestCount
-                       or (c == bestCount and (tc.units > bestUnits
-                           or (tc.units == bestUnits and tc.pop > bestPop))) then
-                        best, bestCount, bestUnits, bestPop = t, c, tc.units, tc.pop
+            local skip = {}
+            local best
+            for _ = 1, 4 do
+                best = nil
+                local bestCount, bestUnits, bestPop
+                for t = 1, #targets do
+                    local tc = targets[t]
+                    if not skip[t] and PlotDistance(ux, uy, tc.x, tc.y) <= range and Safe(tc) then
+                        if not tc.units then
+                            tc.units = CountEnemyUnits(tc.x, tc.y, aiTeam, aiTeamID)
+                        end
+                        local c = assigned[t] or 0
+                        if not best
+                           or c < bestCount
+                           or (c == bestCount and (tc.units > bestUnits
+                               or (tc.units == bestUnits and tc.pop > bestPop))) then
+                            best, bestCount, bestUnits, bestPop = t, c, tc.units, tc.pop
+                        end
                     end
                 end
-            end
-            if not best then break end
-            if CanNukeTarget(unit, targets[best].x, targets[best].y) then break end
-            skip[best] = true
-            best = nil
-        end
-
-        if best then
-            local tc = targets[best]
-
-            local fromPlot = Map.GetPlot(ux, uy)
-            local fromCity = fromPlot and fromPlot:GetPlotCity()
-            local fromKey  = fromCity and fromCity:GetNameKey() or nil
-            local realBefore = 0
-            if SHOW_DETONATION_ALERT then
-                local toPlot = Map.GetPlot(tc.x, tc.y)
-                local toCity = toPlot and toPlot:GetPlotCity()
-                realBefore = toCity and RealPop(toCity) or 0
+                if not best then break end
+                if CanNukeTarget(unit, targets[best].x, targets[best].y) then break end
+                skip[best] = true
+                best = nil
             end
 
-            Trace("PushMission NUKE (city strike): unit " .. unit:GetID() .. " from (" .. ux .. "," .. uy .. ") to (" .. tc.x .. "," .. tc.y .. ")")
-            local ok = pcall(unit.PushMission, unit, MissionTypes.MISSION_NUKE, tc.x, tc.y, 0, 0, 1)
-            Trace("PushMission NUKE returned ok=" .. tostring(ok))
-            if ok then
-                -- Counted as launched (PushMission gives no failure signal). Counting
-                -- optimistically is the safe direction: undercounting could fire extra nukes.
-                used[n] = true
-                MarkSpent(unit)
-                launched = launched + 1
-                plan.remaining = plan.remaining - 1     -- state is correct even if a later step errors
-                dirtyPlans = true
-                assigned[best] = (assigned[best] or 0) + 1
-                RecordLaunch(iAI, tc.x, tc.y, "city strike")
-                Log("AI " .. iAI .. " CITY STRIKE nuke " .. unit:GetID() .. " -> (" .. tc.x .. "," .. tc.y
-                    .. ") turn " .. turn .. ", remaining " .. plan.remaining)
+            if best then
+                local tc = targets[best]
 
+                local fromPlot = Map.GetPlot(ux, uy)
+                local fromCity = fromPlot and fromPlot:GetPlotCity()
+                local fromKey  = fromCity and fromCity:GetNameKey() or nil
+                local realBefore = 0
                 if SHOW_DETONATION_ALERT then
-                    local rec = { iAI = iAI, target = plan.target, x = tc.x, y = tc.y,
-                                  fromKey = fromKey, toKey = tc.nameKey,
-                                  realBefore = realBefore, turn = turn }
-                    if HAS_DETONATION_EVENT then
-                        pendingStrikes[#pendingStrikes + 1] = rec
-                    else
-                        SafeUI(QueueDetonation, rec)
+                    local toPlot = Map.GetPlot(tc.x, tc.y)
+                    local toCity = toPlot and toPlot:GetPlotCity()
+                    realBefore = toCity and RealPop(toCity) or 0
+                end
+
+                -- The nuke detonates INSIDE PushMission, so the NuclearDetonation event fires
+                -- before PushMission returns. Register the records first, roll back on failure.
+                local rec
+                if SHOW_DETONATION_ALERT and HAS_DETONATION_EVENT then
+                    rec = { iAI = iAI, target = plan.target, x = tc.x, y = tc.y,
+                            fromKey = fromKey, toKey = tc.nameKey,
+                            realBefore = realBefore, turn = turn }
+                    pendingStrikes[#pendingStrikes + 1] = rec
+                end
+                local ledgerRec = RecordLaunch(iAI, tc.x, tc.y, "city strike")
+
+                Trace("PushMission NUKE (city strike): unit " .. uid .. " to (" .. tc.x .. "," .. tc.y .. ")")
+                local ok = pcall(unit.PushMission, unit, MissionTypes.MISSION_NUKE, tc.x, tc.y, 0, 0, 1)
+                -- !! From here on the unit object must NOT be touched (it is consumed). !!
+                unit = nil
+                Trace("PushMission NUKE returned ok=" .. tostring(ok))
+                if ok then
+                    used[n] = true
+                    MarkSpentKey(MakeSpentKey(uowner, uid))
+                    launched = launched + 1
+                    plan.remaining = plan.remaining - 1
+                    dirtyPlans = true
+                    assigned[best] = (assigned[best] or 0) + 1
+                    Log("AI " .. iAI .. " CITY STRIKE nuke " .. uid .. " -> (" .. tc.x .. "," .. tc.y
+                        .. ") turn " .. turn .. ", remaining " .. plan.remaining)
+                    if DEBUG_LOG and pAI:GetUnitByID(uid) then
+                        Log("note: nuke " .. uid .. " still exists after the push (mission queued, not yet executed)")
+                    end
+
+                    if SHOW_DETONATION_ALERT and not HAS_DETONATION_EVENT then
+                        SafeUI(QueueDetonation, { iAI = iAI, target = plan.target, x = tc.x, y = tc.y,
+                                                  fromKey = fromKey, toKey = tc.nameKey,
+                                                  realBefore = realBefore, turn = turn })
+                    end
+                else
+                    RollbackLaunch(ledgerRec)
+                    if rec and pendingStrikes[#pendingStrikes] == rec then
+                        pendingStrikes[#pendingStrikes] = nil
                     end
                 end
             end
         end
     end
 
-    -- Pass 2: rebase out-of-range nukes to an AI city that can reach a safe target
+    -- Pass 2: rebase out-of-range nukes (never touches nukes marked used)
     local need  = plan.remaining
     local moved = 0
     if need > 0 then
         local myCities = GetCityList(pAI)
-        for n = 1, #nukes do
+        for n = 1, #nukeIDs do
             if moved >= need then break end
             if not used[n] then
-                local unit  = nukes[n]
-                local range = unit:Range()
-                local rebaseRange = range * REBASE_RANGE_MULT
-                local ux, uy = unit:GetX(), unit:GetY()
+                local uid  = nukeIDs[n]
+                local unit = pAI:GetUnitByID(uid)
+                if unit and not (unit.IsDelayedDeath and unit:IsDelayedDeath()) then
+                    local uowner = unit:GetOwner()
+                    local range = unit:Range()
+                    local rebaseRange = range * REBASE_RANGE_MULT
+                    local ux, uy = unit:GetX(), unit:GetY()
 
-                local bestBase, bestDist
-                for m = 1, #myCities do
-                    local mc = myCities[m]
-                    if (mc.x ~= ux or mc.y ~= uy)
-                       and PlotDistance(ux, uy, mc.x, mc.y) <= rebaseRange then
-                        for t = 1, #targets do
-                            local d = PlotDistance(mc.x, mc.y, targets[t].x, targets[t].y)
-                            if d <= range and (not bestDist or d < bestDist) and Safe(targets[t]) then
-                                bestBase, bestDist = mc, d
+                    local bestBase, bestDist
+                    for m = 1, #myCities do
+                        local mc = myCities[m]
+                        if (mc.x ~= ux or mc.y ~= uy)
+                           and PlotDistance(ux, uy, mc.x, mc.y) <= rebaseRange then
+                            for t = 1, #targets do
+                                local d = PlotDistance(mc.x, mc.y, targets[t].x, targets[t].y)
+                                if d <= range and (not bestDist or d < bestDist) and Safe(targets[t]) then
+                                    bestBase, bestDist = mc, d
+                                end
                             end
                         end
                     end
-                end
 
-                if bestBase then
-                    Trace("PushMission REBASE: unit " .. unit:GetID() .. " to (" .. bestBase.x .. "," .. bestBase.y .. ")")
-                    local ok = pcall(unit.PushMission, unit, MissionTypes.MISSION_REBASE,
-                                     bestBase.x, bestBase.y)
-                    if ok then
-                        moved = moved + 1
-                        MarkSpent(unit)
+                    if bestBase then
+                        Trace("PushMission REBASE: unit " .. uid .. " to (" .. bestBase.x .. "," .. bestBase.y .. ")")
+                        local ok = pcall(unit.PushMission, unit, MissionTypes.MISSION_REBASE,
+                                         bestBase.x, bestBase.y)
+                        unit = nil
+                        if ok then
+                            moved = moved + 1
+                            MarkSpentKey(MakeSpentKey(uowner, uid))
+                        end
                     end
                 end
             end
@@ -980,13 +998,11 @@ local function ExecutePlan(iAI, plan, turn)
     end
 end
 
--- Carry out a warned tactical strike. Everything is re-validated from scratch
--- AROUND THE WARNED SPOT; if anything changed the strike is simply cancelled.
 local function ExecuteTactical(iAI, rec)
     Trace("ExecuteTactical: AI " .. iAI .. " warned spot (" .. rec.x .. "," .. rec.y .. ")")
     local pAI = Players[iAI]
     if not pAI or not pAI:IsAlive() or pAI:GetNumCities() == 0 then return end
-    if plans[iAI] then return end                      -- city retaliation has priority on the nukes
+    if plans[iAI] then return end
 
     local pTarget = Players[rec.target]
     if not pTarget or not pTarget:IsAlive()
@@ -1005,28 +1021,37 @@ local function ExecuteTactical(iAI, rec)
     local unit = FindNukeInRange(nukes, x, y)
     if not unit then return end
 
-    Trace("PushMission NUKE (tactical): unit " .. unit:GetID() .. " to (" .. x .. "," .. y .. ")")
+    -- Cache before the push; do not touch the unit afterwards.
+    local uid, uowner = unit:GetID(), unit:GetOwner()
+    local ledgerRec = RecordLaunch(iAI, x, y, "tactical strike")
+    Trace("PushMission NUKE (tactical): unit " .. uid .. " to (" .. x .. "," .. y .. ")")
     local ok = pcall(unit.PushMission, unit, MissionTypes.MISSION_NUKE, x, y, 0, 0, 1)
+    unit = nil
+    nukes = nil
     Trace("PushMission NUKE returned ok=" .. tostring(ok))
     if ok then
-        MarkSpent(unit)
-        RecordLaunch(iAI, x, y, "tactical strike")
-        Log("AI " .. iAI .. " TACTICAL STRIKE nuke " .. unit:GetID() .. " -> (" .. x .. "," .. y
+        MarkSpentKey(MakeSpentKey(uowner, uid))
+        Log("AI " .. iAI .. " TACTICAL STRIKE nuke " .. uid .. " -> (" .. x .. "," .. y
             .. ") turn " .. Game.GetGameTurn())
+    else
+        RollbackLaunch(ledgerRec)
     end
 end
 
 ----------------------------------------------------------
 -- Event handlers
 ----------------------------------------------------------
-local function OnCityCaptured(iOldOwner, bIsCapital, iX, iY, iNewOwner, iPop, bConquest)
-    traceTag = "T" .. tostring(Game.GetGameTurn()) .. " capture " .. tostring(iOldOwner) .. "->" .. tostring(iNewOwner) .. " "
+local function CityCapturedBody(iOldOwner, bIsCapital, iX, iY, iNewOwner, iPop, bConquest)
     Trace("CityCaptureComplete at (" .. tostring(iX) .. "," .. tostring(iY) .. ") conquest=" .. tostring(bConquest))
     if bConquest == false then return end
     if iOldOwner == iNewOwner then return end
+    if not ValidCivID(iOldOwner) then
+        -- Minor civs / barbarians: nothing to track, but still clear any stale memory for the new owner.
+        if ValidCivID(iNewOwner) and RemoveLostCity(iNewOwner, iX, iY) then PersistTactical() end
+        return
+    end
 
-    -- The new owner has this city (back): it is no longer one it "lost"
-    if RemoveLostCity(iNewOwner, iX, iY) then PersistTactical() end
+    if ValidCivID(iNewOwner) and RemoveLostCity(iNewOwner, iX, iY) then PersistTactical() end
 
     local pOld = Players[iOldOwner]
     local pNew = Players[iNewOwner]
@@ -1034,10 +1059,10 @@ local function OnCityCaptured(iOldOwner, bIsCapital, iX, iY, iNewOwner, iPop, bC
 
     if pOld:IsHuman() or pOld:IsMinorCiv() or pOld:IsBarbarian() then return end
 
-    -- Remember the loss for good: this city must never be hit by this AI's nukes
     if AddLostCity(iOldOwner, iX, iY) then PersistTactical() end
 
     if pNew:IsMinorCiv() or pNew:IsBarbarian() then return end
+    if not ValidCivID(iNewOwner) then return end
     if not pNew:IsHuman() and not AI_VS_AI then return end
 
     if TACTICAL_ENABLED then
@@ -1049,14 +1074,20 @@ local function OnCityCaptured(iOldOwner, bIsCapital, iX, iY, iNewOwner, iPop, bC
         end
     end
 
-    Trace("OnCityCaptured: reading captured city")
+    if not HasNukes(pOld) then
+        if plans[iOldOwner] then
+            plans[iOldOwner] = nil
+            Persist()
+        end
+        return
+    end
+
     local plot = Map.GetPlot(iX, iY)
     local city = plot and plot:GetPlotCity()
     local cityKey = city and city:GetNameKey() or nil
 
     local plan = plans[iOldOwner]
     if plan then
-        -- one more city lost = exactly one more nuke on the existing plan
         plan.remaining = mathMin(plan.remaining + 1, MAX_NUKES_PER_STRIKE)
         plan.target    = iNewOwner
         plan.cityKey   = cityKey
@@ -1071,13 +1102,25 @@ local function OnCityCaptured(iOldOwner, bIsCapital, iX, iY, iNewOwner, iPop, bC
     Log("AI " .. iOldOwner .. " lost a city at (" .. iX .. "," .. iY .. "); strike plan now "
         .. plan.remaining .. " nuke(s)")
     Persist()
-    Trace("OnCityCaptured: done")
+end
+
+local function TraceError(e)
+    local tb = ""
+    if debug and debug.traceback then tb = "\n" .. debug.traceback("", 2) end
+    return tostring(e) .. tb
+end
+
+local function OnCityCaptured(iOldOwner, bIsCapital, iX, iY, iNewOwner, iPop, bConquest)
+    traceTag = "T" .. tostring(Game.GetGameTurn()) .. " capture " .. tostring(iOldOwner) .. "->" .. tostring(iNewOwner) .. " "
+    local ok, err = xpcall(function()
+        CityCapturedBody(iOldOwner, bIsCapital, iX, iY, iNewOwner, iPop, bConquest)
+    end, TraceError)
+    if not ok then print("AI Nuclear Retaliation (capture handler ERROR): " .. tostring(err)) end
     traceTag = ""
 end
 
 local function DoTurnLogic(iPlayer, turn)
     local plan   = plans[iPlayer]
-    local tac    = tactical[iPlayer]
     local grudge = TACTICAL_ENABLED and grudges[iPlayer]
     local planRan = false
 
@@ -1090,30 +1133,26 @@ local function DoTurnLogic(iPlayer, turn)
             plan.turn  = turn + 1
         else
             planRan = true
-            Trace("DoTurnLogic: running city plan")
             ExecutePlan(iPlayer, plan, turn)
         end
     end
 
     if not TACTICAL_ENABLED then return end
-    if planRan then return end   -- never mix a city strike and a tactical strike on one turn
+    if planRan then return end
 
-    -- 2) Tactical strike: execute last turn's warned strike, or scan for a new one
-    tac = tactical[iPlayer]
+    -- 2) Tactical strike
+    local tac = tactical[iPlayer]
     if tac then
         if turn >= tac.turn then
             tactical[iPlayer] = nil
             dirtyTac = true
-            Trace("DoTurnLogic: executing warned tactical strike")
             ExecuteTactical(iPlayer, tac)
         end
     elseif grudge and not plans[iPlayer]
            and (turn + iPlayer) % TACTICAL_SCAN_INTERVAL == 0 then
         local pAI = Players[iPlayer]
         if pAI and pAI:IsAlive() and pAI:GetNumCities() > 0 then
-            Trace("DoTurnLogic: tactical scan")
             local found = ScanForTactical(iPlayer, pAI)
-            Trace("DoTurnLogic: scan finished, found=" .. tostring(found ~= nil))
             if found then
                 local rec = { turn = turn + 1, target = found.target, x = found.x, y = found.y }
                 tactical[iPlayer] = rec
@@ -1126,40 +1165,82 @@ local function DoTurnLogic(iPlayer, turn)
     end
 end
 
-local function TraceError(e)
-    local tb = ""
-    if debug and debug.traceback then tb = "\n" .. debug.traceback("", 2) end
-    return tostring(e) .. tb
-end
-
-local function OnPlayerDoTurn(iPlayer)
+local function OnPlayerDoTurnBody(iPlayer)
     local turn = Game.GetGameTurn()
-    traceTag = "T" .. tostring(turn) .. " P" .. tostring(iPlayer) .. " "
-    if TRACE_EVERY_TURN then Trace("PlayerDoTurn: script entered") end
-    if #pendingStrikes > 0 then PrunePending(turn) end
 
-    if not plans[iPlayer] and not tactical[iPlayer]
-       and not (TACTICAL_ENABLED and grudges[iPlayer]) then
-        if TRACE_EVERY_TURN then Trace("PlayerDoTurn: nothing to do, script returned") end
-        traceTag = ""
-        return   -- fast exit for almost every call
+    -- New turn: forget last turn's committed nukes
+    if turn ~= spentTurn then
+        for k in pairs(spent) do spent[k] = nil end
+        spentTurn = turn
     end
 
-    Trace("PlayerDoTurn: logic start (plan=" .. tostring(plans[iPlayer] ~= nil)
-          .. " warned=" .. tostring(tactical[iPlayer] ~= nil)
-          .. " grudge=" .. tostring(grudges[iPlayer] ~= nil) .. ")")
+    if #pendingStrikes > 0 then PrunePending(turn) end
+
+    local plan = plans[iPlayer]
+    local tac  = tactical[iPlayer]
+    if not plan and not tac and not (TACTICAL_ENABLED and grudges[iPlayer]) then
+        return
+    end
+
+    local pPlayer = Players[iPlayer]
+    if not pPlayer then return end
+
+    -- Dead players: drop whatever we were holding for them
+    if not pPlayer:IsAlive() then
+        if plan then plans[iPlayer] = nil; dirtyPlans = true end
+        if tac  then tactical[iPlayer] = nil; dirtyTac = true end
+        if dirtyPlans then dirtyPlans = false; Persist() end
+        if dirtyTac   then dirtyTac   = false; PersistTactical() end
+        return
+    end
+
+    -- Only do the (full unit scan) work on turns where something here is actually due.
+    local due = false
+    if plan and turn >= plan.turn then due = true end
+    if TACTICAL_ENABLED then
+        if tac and turn >= tac.turn then due = true end
+        if not tac and not plan and grudges[iPlayer]
+           and (turn + iPlayer) % TACTICAL_SCAN_INTERVAL == 0 then
+            due = true
+        end
+    end
+    if not due then return end
+
+    if not HasNukes(pPlayer) then
+        if plan then
+            plans[iPlayer] = nil
+            Persist()
+        end
+        if tac then
+            tactical[iPlayer] = nil
+            PersistTactical()
+        end
+        return
+    end
+
+    traceTag = "T" .. tostring(turn) .. " P" .. tostring(iPlayer) .. " "
+    if TRACE_EVERY_TURN then Trace("PlayerDoTurn: script entered") end
+
     local ok, err = xpcall(function() DoTurnLogic(iPlayer, turn) end, TraceError)
     if not ok then print("AI Nuclear Retaliation (turn logic ERROR): " .. tostring(err)) end
 
-    -- Always save what changed, even after an error, so state stays consistent
     if dirtyPlans then dirtyPlans = false; Persist() end
     if dirtyTac   then dirtyTac   = false; PersistTactical() end
     Trace("PlayerDoTurn: script returned (ok=" .. tostring(ok) .. ")")
     traceTag = ""
 end
 
--- Logs EVERY nuclear detonation and says whether this script launched it.
--- "NOT launched by this script" = the engine's own AI (or another mod) fired it.
+local function OnPlayerDoTurn(iPlayer)
+    -- Outer guard: nothing in here may ever propagate an error into the engine's turn processing.
+    local ok, err = xpcall(function() OnPlayerDoTurnBody(iPlayer) end, TraceError)
+    if not ok then
+        print("AI Nuclear Retaliation (PlayerDoTurn ERROR): " .. tostring(err))
+        dirtyPlans, dirtyTac = false, false
+        traceTag = ""
+    end
+end
+
+-- Logs every nuclear detonation and whether this script launched it.
 local function OnNuclearDetonation(iPlayer, iX, iY)
     local ok, err = pcall(function()
         local turn = Game.GetGameTurn()
@@ -1172,40 +1253,43 @@ local function OnNuclearDetonation(iPlayer, iX, iY)
             end
         end
 
-        local info = ""
-        local plot = Map.GetPlot(iX, iY)
-        local city = plot and plot:GetPlotCity()
-        if city then
-            info = " | city there: original owner " .. tostring(city:GetOriginalOwner())
-                   .. ", now owned by " .. tostring(city:GetOwner())
-                   .. ", lost-by-launcher=" .. tostring(IsLostCity(iPlayer, iX, iY))
+        if DEBUG_LOG then
+            local info = ""
+            local plot = Map.GetPlot(iX, iY)
+            local city = plot and plot:GetPlotCity()
+            if city then
+                info = " | city there: original owner " .. tostring(city:GetOriginalOwner())
+                       .. ", now owned by " .. tostring(city:GetOwner())
+                       .. ", lost-by-launcher=" .. tostring(IsLostCity(iPlayer, iX, iY))
+            end
+            if ours then
+                print("AINuke> DETONATION T" .. turn .. " by player " .. tostring(iPlayer) .. " at (" .. iX .. "," .. iY
+                      .. ") = launched by THIS SCRIPT (" .. ours.kind .. " aimed at (" .. ours.x .. "," .. ours.y .. "))" .. info)
+            else
+                print("AINuke> DETONATION T" .. turn .. " by player " .. tostring(iPlayer) .. " at (" .. iX .. "," .. iY
+                      .. ") = NOT launched by this script (engine AI or another mod)" .. info)
+            end
         end
-        if ours then
-            print("AINuke> DETONATION T" .. turn .. " by player " .. tostring(iPlayer) .. " at (" .. iX .. "," .. iY
-                  .. ") = launched by THIS SCRIPT (" .. ours.kind .. " aimed at (" .. ours.x .. "," .. ours.y .. "))" .. info)
-        else
-            print("AINuke> DETONATION T" .. turn .. " by player " .. tostring(iPlayer) .. " at (" .. iX .. "," .. iY
-                  .. ") = NOT launched by this script (engine AI or another mod)" .. info)
+
+        for i = 1, #pendingStrikes do
+            local rec = pendingStrikes[i]
+            if rec.iAI == iPlayer and rec.x == iX and rec.y == iY then
+                table.remove(pendingStrikes, i)
+                SafeUI(QueueDetonation, rec)
+                return
+            end
         end
     end)
-    if not ok then print("AINuke> detonation log error: " .. tostring(err)) end
-
-    for i = 1, #pendingStrikes do
-        local rec = pendingStrikes[i]
-        if rec.iAI == iPlayer and rec.x == iX and rec.y == iY then
-            table.remove(pendingStrikes, i)
-            SafeUI(QueueDetonation, rec)
-            return
-        end
-    end
+    if not ok then print("AINuke> detonation handler error: " .. tostring(err)) end
 end
 
 GameEvents.CityCaptureComplete.Add(OnCityCaptured)
 GameEvents.PlayerDoTurn.Add(OnPlayerDoTurn)
 if HAS_DETONATION_EVENT then
-    GameEvents.NuclearDetonation.Add(OnNuclearDetonation)   -- always on: needed for the launch attribution log
+    GameEvents.NuclearDetonation.Add(OnNuclearDetonation)
 else
     print("AINuke> NOTE: this build has no NuclearDetonation event; detonations cannot be attributed")
 end
 
 Trace("script loaded OK; events registered")
+print("AINuke> script loaded OK")
