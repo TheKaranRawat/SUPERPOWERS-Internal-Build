@@ -22,6 +22,9 @@ local g_PerPlayerResourceTables = {};
 
 local g_gridWidth, _ = Map.GetGridSize();
 
+-- ADDED: master toggle for natural wonder icons
+local g_HideNaturalWonders = true;
+
 --- HIDE RESOURCES
 
 local g_HiddenResources = {
@@ -37,6 +40,15 @@ local g_HiddenResources = {
     -- [GameInfoTypes.RESOURCE_WHALE] = true,
     -- [GameInfoTypes.RESOURCE_CRAB]  = true,
 };
+
+-- ADDED: hide antiquity sites (artifact / hidden artifact "resources")
+-- Looked up safely so a missing type doesn't create a nil table key (which errors).
+for _, typeName in ipairs({ "RESOURCE_ARTIFACTS", "RESOURCE_HIDDEN_ARTIFACTS" }) do
+	local id = GameInfoTypes[typeName];
+	if id ~= nil then
+		g_HiddenResources[id] = true;
+	end
+end
 
 --- HIDE IMPROVED STRATEGIC / LUXURY RESOURCES
 
@@ -118,8 +130,13 @@ function BuildResource( index, gridX, gridY, resourceType )
 
 	DestroyResource(index);
 
+	-- ADDED: skip natural wonders (offset by g_MaxResource)
+	if g_HideNaturalWonders and resourceType >= g_MaxResource then
+		return;
+	end
+
 	-- Skip hidden resources (only real resources, not natural wonders,
-	-- which are offset by g_MaxResource)
+	-- which are offset by g_MaxResource). Includes antiquity sites.
 	if resourceType < g_MaxResource and g_HiddenResources[resourceType] then
 		return;
 	end
@@ -303,6 +320,11 @@ LuaEvents.SerialEventRawResourceIconDestroyed.Add(OnResourceRemoved)
 function OnWonderAdded( gridX, gridY, WonderType, bAllPlayers )
 	print(string.format("Natural Wonder %d added at (%d, %d)", WonderType, gridX, gridY))
 
+	-- ADDED: don't register or build natural wonder icons when hidden
+	if g_HideNaturalWonders then
+		return;
+	end
+
 	if WonderType > -1 then
         local plot = Map.GetPlot( gridX, gridY );
 
@@ -419,6 +441,11 @@ LuaEvents.RIM_ResetPlayerResources.Add(ResetPlayerResources)
 -------------------------------------------------
 -------------------------------------------------
 function AddWonderIcons()
+  -- ADDED: nothing to add when wonder icons are hidden
+  if g_HideNaturalWonders then
+    return;
+  end
+
   local mapWidth, mapHeight = Map.GetGridSize()
   for x = 0, mapWidth-1 do
     for y = 0, mapHeight-1 do
