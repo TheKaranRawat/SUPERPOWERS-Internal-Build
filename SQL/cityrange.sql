@@ -19,3 +19,11 @@ UPDATE ArtDefine_UnitMemberCombats SET TurnRateMax = 2 * TurnRateMax WHERE MoveR
 
 -- Faster projectiles
 UPDATE ArtDefine_UnitMemberCombatWeapons SET ProjectileSpeed = 2 * ProjectileSpeed;
+
+------------------------------------------------------------------------------------------
+-- specialists consume food
+
+INSERT INTO SpecialistYields (SpecialistType, YieldType, Yield)
+SELECT Type, 'YIELD_FOOD', -2
+FROM Specialists
+WHERE Type IN ('SPECIALIST_ENGINEER', 'SPECIALIST_MERCHANT', 'SPECIALIST_SCIENTIST', 'SPECIALIST_ARTIST', 'SPECIALIST_WRITER', 'SPECIALIST_MUSICIAN');
