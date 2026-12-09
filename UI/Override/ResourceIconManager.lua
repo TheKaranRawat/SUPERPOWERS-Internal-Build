@@ -54,11 +54,17 @@ end
 
 -- ResourceUsage: 0 = bonus, 1 = strategic, 2 = luxury
 local g_HideWhenImproved = {};
+local g_ResourceUsage    = {};
 for resource in GameInfo.Resources() do
+	g_ResourceUsage[resource.ID] = resource.ResourceUsage;
 	if resource.ResourceUsage == 1 or resource.ResourceUsage == 2 then
 		g_HideWhenImproved[resource.ID] = true;
 	end
 end
+
+-- ADDED: In foreign territory (other civs and city-states) only strategic icons are shown.
+-- Luxury icons are always hidden there; set this to false to still show foreign bonus icons.
+local g_HideForeignBonus = true;
 
 -- [resourceID][improvementID] = true for improvements that actually connect that resource
 local g_ResourceImprovements = {};
@@ -88,6 +94,32 @@ function ShouldHideImproved( plot, resourceType )
 
 	local valid = g_ResourceImprovements[resourceType];
 	return valid ~= nil and valid[improvementType] == true;
+end
+
+-- ADDED: true if the plot is owned by another player (major civ or city-state)
+-- and the resource is not strategic
+function ShouldHideForeign( plot, resourceType )
+	if resourceType >= g_MaxResource then
+		return false;
+	end
+
+	local owner = plot:GetOwner();
+	if owner < 0 or owner == Game.GetActivePlayer() then
+		return false;
+	end
+
+	local usage = g_ResourceUsage[resourceType];
+	if usage == 1 then
+		return false;               -- strategic: always shown
+	elseif usage == 2 then
+		return true;                -- luxury: hidden in foreign land
+	end
+	return g_HideForeignBonus;      -- bonus
+end
+
+-- ADDED: combined check used by BuildResource and the refresh
+function ShouldHideResource( plot, resourceType )
+	return ShouldHideImproved( plot, resourceType ) or ShouldHideForeign( plot, resourceType );
 end
 
 ------------------------------------------------------------------
@@ -141,9 +173,9 @@ function BuildResource( index, gridX, gridY, resourceType )
 		return;
 	end
 
-	-- Skip strategic/luxury resources that are currently improved (and not pillaged)
+	-- Skip improved strategic/luxury icons, and non-strategic icons in foreign territory
 	if resourceType < g_MaxResource then
-		if ShouldHideImproved( Map.GetPlot( gridX, gridY ), resourceType ) then
+		if ShouldHideResource( Map.GetPlot( gridX, gridY ), resourceType ) then
 			return;
 		end
 	end
@@ -193,7 +225,8 @@ function BuildResource( index, gridX, gridY, resourceType )
 end
 
 -------------------------------------------------
--- Re-evaluate visibility of strategic/luxury icons whose improvement state may have changed
+-- Re-evaluate icon visibility whose state may have changed
+-- (improvement built/pillaged, or tile ownership changed)
 -------------------------------------------------
 function RefreshImprovedResources()
 	local playerResourceTable = g_PerPlayerResourceTables[ Game.GetActivePlayer() ];
@@ -202,10 +235,10 @@ function RefreshImprovedResources()
 	end
 
 	for index, resourceType in pairs( playerResourceTable ) do
-		if resourceType < g_MaxResource and g_HideWhenImproved[resourceType] then
+		if resourceType < g_MaxResource and not g_HiddenResources[resourceType] then
 			local gridX, gridY = GridFromIndex( index );
 			local plot = Map.GetPlot( gridX, gridY );
-			local shouldHide = ShouldHideImproved( plot, resourceType );
+			local shouldHide = ShouldHideResource( plot, resourceType );
 			local isShown = (g_ActiveSet[ index ] ~= nil);
 
 			if shouldHide == isShown then
@@ -224,6 +257,9 @@ Events.SerialEventImprovementDestroyed.Add( OnImprovementChanged );
 -- Catches pillaging/repairing (including by AI) that doesn't fire the events above
 Events.SerialEventUnitInfoDirty.Add( RefreshImprovedResources );
 Events.ActivePlayerTurnStart.Add( RefreshImprovedResources );
+
+-- ADDED: border changes (culture growth, conquest, flips) change who owns a tile
+Events.SerialEventHexCultureChanged.Add( RefreshImprovedResources );
 
 -------------------------------------------------
 -------------------------------------------------
