@@ -12,12 +12,15 @@ UPDATE ArtDefine_UnitMemberCombats SET TurnRateMax = 2*TurnRateMax WHERE MoveRat
 ALTER TABLE GameSpeeds
   ADD TradeRouteSpeedMod INTEGER DEFAULT 100;
 
-UPDATE GameSpeeds SET TradeRouteSpeedMod=100  WHERE Type='GAMESPEED_QUICK';
-UPDATE GameSpeeds SET TradeRouteSpeedMod=150 WHERE Type='GAMESPEED_STANDARD';
-UPDATE GameSpeeds SET TradeRouteSpeedMod=200 WHERE Type='GAMESPEED_EPIC';
-UPDATE GameSpeeds SET TradeRouteSpeedMod=250 WHERE Type='GAMESPEED_MARATHON';
+--UPDATE GameSpeeds SET TradeRouteSpeedMod=100  WHERE Type='GAMESPEED_QUICK';
+--UPDATE GameSpeeds SET TradeRouteSpeedMod=150 WHERE Type='GAMESPEED_STANDARD';
+--UPDATE GameSpeeds SET TradeRouteSpeedMod=200 WHERE Type='GAMESPEED_EPIC';
+--UPDATE GameSpeeds SET TradeRouteSpeedMod=250 WHERE Type='GAMESPEED_MARATHON';
 
-
+UPDATE GameSpeeds SET TradeRouteSpeedMod=200  WHERE Type='GAMESPEED_QUICK';
+UPDATE GameSpeeds SET TradeRouteSpeedMod=250 WHERE Type='GAMESPEED_STANDARD';
+UPDATE GameSpeeds SET TradeRouteSpeedMod=300 WHERE Type='GAMESPEED_EPIC';
+UPDATE GameSpeeds SET TradeRouteSpeedMod=400 WHERE Type='GAMESPEED_MARATHON';
 
 UPDATE Units SET Moves=3 WHERE Type='UNIT_CARAVAN';
 UPDATE Units SET Moves=6 WHERE Type='UNIT_CARGO_SHIP';
