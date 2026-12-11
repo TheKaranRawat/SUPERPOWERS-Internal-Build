@@ -58,7 +58,7 @@
 			<Box Color="0,0,0,0" Size="160,40" Anchor="C,C">
 				<!-- CityName -->
 				<Stack ID="NameStack" Anchor="C,C" Offset="0,0" StackGrowth="Right" Padding="2">
-					<Label Anchor="L,C" Offset="0,-1" Font="TwCenMT18" FontStyle="Shadow" ID="CityName" Hidden="0"/>
+					<Label Anchor="L,C" Offset="0,-1" Font="Worldstar20" FontStyle="Shadow" ID="CityName" Hidden="0"/>
 					<Container Size="32,32" Hidden="0" ID="ReligiousIconContainer">
 						<Image Anchor="L,C" ID="ReligiousIconShadow" Offset="1,1" Color="0,0,0,255" Size="32,32" Texture="assets\DLC\Expansion\UI\Art\Icons\ReligiousSymbolsWhite32_Expansion.dds"/>
 						<Image Anchor="L,C" ID="ReligiousIcon" Offset="0,0" Color="255,255,255,255" Size="32,32" Texture="assets\DLC\Expansion\UI\Art\Icons\ReligiousSymbolsWhite32_Expansion.dds"/>
@@ -169,7 +169,7 @@
 				</Image>
 				<Stack ID="NameStack" Anchor="C,C" Offset="0,1" StackGrowth="Right" Padding="2">
           <Image Anchor="L,C" Offset="0,0" Size="32,32" Texture="Assets/UI/Art/Icons/CivSymbolAtlas32.dds" Color="201,248,255,255" ID="MinorIndicator"/>
-          <Label Anchor="L,C" Offset="0,-1" Font="TwCenMT18" FontStyle="Shadow" ID="CityName" Hidden="0"/>
+          <Label Anchor="L,C" Offset="0,-1" Font="Worldstar20" FontStyle="Shadow" ID="CityName" Hidden="0"/>
           <!-- Ally of this city-state (only shown for allied city-states) -->
           <Container Anchor="L,C" Size="32,32" Hidden="1" ID="AllyIconContainer">
             <Image Anchor="L,C" ID="AllyIconBG" Offset="0,0" Color="255,255,255,255" Size="32,32" Texture="Assets/UI/Art/Notification/CityStateMeterBlack32.dds"/>
