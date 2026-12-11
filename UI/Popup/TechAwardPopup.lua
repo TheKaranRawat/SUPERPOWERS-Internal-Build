@@ -24,8 +24,8 @@ local kFrameBelowTitle = 38;    -- how far the bottom of the frame extends below
 -------------------------------------------------
 -- Unlock icons (bottom row)
 -------------------------------------------------
-local kBonusOverlapPct = 0.5;   -- fraction of each unlock icon that sits inside the panel (0.5 = half in, half hanging below)
-local kBonusSpacing    = -4;    -- pixels between neighbouring unlock icons. 0 = touching, negative = overlapping, positive = gaps
+local kBonusOverlapPct = 0.6;   -- fraction of each unlock icon that sits inside the panel (0.5 = half in, half hanging below)
+local kBonusSpacing    = -12;    -- pixels between neighbouring unlock icons. 0 = touching, negative = overlapping, positive = gaps
 
 -------------------------------------------------
 -- Position + animation settings
