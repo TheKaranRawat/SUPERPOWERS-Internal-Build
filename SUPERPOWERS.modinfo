@@ -2661,6 +2661,10 @@
     <File md5="E13E440B75EF6BA858EADD7034776FE1" import="1">UI/Popup/NaturalWonderPopup.lua</File>
     <File md5="743CD7B91AF262D40845CC4C299AB279" import="1">UI/Popup/TechAwardPopup.xml</File>
     <File md5="5F6D84158409A2B66EE3DF56A1003A53" import="1">UI/Popup/TechAwardPopup.lua</File>
+    <File md5="3BDC35E379F6AB20892AB387593DA030" import="1">UI/Popup/GreatPersonRewardPopup.xml</File>
+    <File md5="E13E440B75EF6BA858EADD7034776FE1" import="1">UI/Popup/GreatPersonRewardPopup.lua</File>
+    <File md5="3BDC35E379F6AB20892AB387593DA030" import="1">UI/Popup/GreatWorkPopup.xml</File>
+    <File md5="E13E440B75EF6BA858EADD7034776FE1" import="1">UI/Popup/GreatWorkPopup.lua</File>
     <File md5="C5D9AA90FFB3F382C31CE6DB057AE201" import="1">UI/Popup/WonderPopup.xml</File>
     <File md5="56FBC89207986C0A9E143363941DD9FF" import="1">UI/Popup/WonderPopup.lua</File>
     <File md5="C5D9AA90FFB3F382C31CE6DB057AE201" import="1">UI/Popup/EspionageOverview.xml</File>
