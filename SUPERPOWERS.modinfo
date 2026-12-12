@@ -2728,6 +2728,18 @@
 
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">Modules/CrisisRevolt/CrisisRevolt.lua</File>
 
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/InstrumentItalic14.ggxml</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14base.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14base-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14shadow.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14shadow-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14soft.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14soft-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14stroke.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument14Italic/instrumentserifitalic14stroke-index.dds</File>
+
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16Italic/InstrumentItalic16.ggxml</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16Italic/instrumentitalic16.dds</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16Italic/instrumentitalic16base.dds</File>
