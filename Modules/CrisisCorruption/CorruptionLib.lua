@@ -27,10 +27,10 @@ L.STRIP_UNAFFECTED  = false
 
 -- Corruption removed per tech owned.
 L.REDUCTION_TECHS = {
-	{ Type = "TECH_CIVIL_SERVICE", Amount = 10 },
-	{ Type = "TECH_ECONOMICS",     Amount = 10 },
-	{ Type = "TECH_COMPUTERS",     Amount = 10 },
-	{ Type = "TECH_INTERNET",     Amount = 10 },
+	{ Type = "TECH_CIVIL_SERVICE", Amount = 5 },
+	{ Type = "TECH_ECONOMICS",     Amount = 5 },
+	{ Type = "TECH_COMPUTERS",     Amount = 5 },
+	{ Type = "TECH_INTERNET",     Amount = 5 },
 }
 
 -- Corruption removed per building (Amount is POSITIVE = corruption removed).
@@ -38,8 +38,8 @@ L.REDUCTION_TECHS = {
 --   Cap (optional) : maximum total this entry can remove
 L.REDUCTION_BUILDINGS = {
 	-- { Type = "BUILDING_COURTHOUSE", Amount = 2, PerCity = true, Cap = 30 },
-	{ Type = "BUILDING_KREMLIN",  Amount = 10, PerCity = false, Cap = 20 },
-	{ Type = "BUILDING_PENTAGON", Amount = 10, PerCity = false, Cap = 20 },
+	{ Type = "BUILDING_KREMLIN",  Amount = 5, PerCity = false, Cap = 20 },
+	{ Type = "BUILDING_PENTAGON", Amount = 5, PerCity = false, Cap = 20 },
 }
 
 L.MAX_REDUCTION = 100       -- cap on total reduction from all sources

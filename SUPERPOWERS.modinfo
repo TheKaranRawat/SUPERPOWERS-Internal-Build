@@ -2257,7 +2257,6 @@
     <File md5="DAB3D9ADA4ED402F8CC89DD3DFF476CE" import="1">Art/FontIcons/FontITGAuthority.ggxml</File>
     <File md5="7102600D0D669C9F8FD600421F6173E0" import="1">Art/FontIcons/FontITGDefenseBroken.dds</File>
     <File md5="825ADB510AB67E84D48A097D277C52E9" import="1">Art/FontIcons/FontITGDefenseBroken.ggxml</File>
-    <File md5="949BC357E5CA29A89A422111871AA1C5" import="1">Art/FontIcons/FontITGIconsAtlas.dds</File>
     <File md5="C2EB0F8DE86CFEE05C067D5C399584AB" import="1">Art/FontIcons/FontITGIdeologies.dds</File>
     <File md5="1C38D6287FC7180CE95ED848B788AA30" import="1">Art/FontIcons/FontITGIdeologies.ggxml</File>
     <File md5="64C306DDAF8CCB7F2D2D4DC0AA846D24" import="1">Art/FontIcons/FontITGMercenary.dds</File>
@@ -2277,7 +2276,8 @@
     <File md5="412790B395CBE8330DF279A260853899" import="1">Art/FontIcons/ITG_GlassFontIcon.dds</File>
     <File md5="72E724FF2AFA2E59433617C52ED5812B" import="1">Art/FontIcons/LegalPowerFont.dds</File>
     <File md5="4FF3C10636F32BB79B269F3C9410C9BB" import="1">Art/FontIcons/NatUnityITGFontIcon.dds</File>
-    <File md5="1B253D59AE32D5A6F4C8AFF799B54996" import="1">Art/FontIcons/FontITGIconAtlas.ggxml</File>
+    <File md5="1B253D59AE32D5A6F4C8AFF799B54996" import="1">Art/FontIcons/FontITGIconsAtlas.ggxml</File>    
+    <File md5="949BC357E5CA29A89A422111871AA1C5" import="1">Art/FontIcons/FontITGIconsAtlas.dds</File>
     <File md5="C8566D557265CA67967D2C5B09E728C9" import="1">Art/FontIcons/SettlerITGFontIcon.dds</File>
     <File md5="D951F968C062671535F01C5A603B467D" import="1">Art/FontIcons/SettlerITGFontIcon2.dds</File>
     <File md5="B9DBE2CC4240D1B3EB5DC5E46FFF425C" import="1">Art/FontIcons/VictoryPointsFont.dds</File>
@@ -2752,6 +2752,42 @@
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16Italic/instrumentitalic16stroke.dds</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16Italic/instrumentitalic16stroke-index.dds</File>
 
+     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/Instrument16.ggxml</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16base.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16base-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16shadow.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16shadow-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16soft.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16soft-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16stroke.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument16/instrument16stroke-index.dds</File>
+
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/CoolveticaItalic20.ggxml</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20base.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20base-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20shadow.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20shadow-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20soft.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20soft-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20stroke.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/CoolveticaItalic20/coolveticaitalic20stroke-index.dds</File>
+
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/Blend20.ggxml</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20base.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20base-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20shadow.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20shadow-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20soft.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20soft-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20stroke.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Blend20/blend20stroke-index.dds</File>
+
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20/InstrumentSerif20.ggxml</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20/instrumentserif20.dds</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20/instrumentserif20base.dds</File>
@@ -2763,6 +2799,30 @@
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20/instrumentserif20soft-index.dds</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20/instrumentserif20stroke.dds</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20/instrumentserif20stroke-index.dds</File>
+
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/InstrumentItalic20.ggxml</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20base.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20base-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20shadow.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20shadow-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20soft.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20soft-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20stroke.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument20Italic/instrumentitalic20stroke-index.dds</File>
+
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/InstrumentItalic22.ggxml</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22base.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22base-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22shadow.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22shadow-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22soft.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22soft-index.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22stroke.dds</File>
+    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument22Italic/instrumentitalic22stroke-index.dds</File>
 
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument24/InstrumentSerif24.ggxml</File>
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument24/instrumentserif24.dds</File>
@@ -2802,17 +2862,6 @@
     
     
     <!-- 
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/Butler18.ggxml</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18base.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18base-index.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18-index.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18shadow-index.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18soft.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18soft-index.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18shadow.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18stroke.dds</File>
-    <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Butler18/butler18stroke-index.dds</File>
 
     
     <File md5="31A4933BB20DFCB003786D8B56D40EE2" import="1">UI/Font/Instrument24Italic/aaaaaaaaaaaa.ggxml</File>
@@ -3223,11 +3272,17 @@
       <Name>UIBudget</Name>
       <Description>UI Budget</Description>
     </EntryPoint>
-
+    <!--
     <EntryPoint type="InGameUIAddin" file="Modules/AutoSpy/AutoSpy.lua">
       <Name>AutoSpy</Name>
       <Description>Auto Spy</Description>
+    </EntryPoint>   
+
+    <EntryPoint type="InGameUIAddin" file="UI/Override/AnnexCity_Gameplay.lua">
+      <Name>AnnexCity_Gameplay</Name>
+      <Description>AnnexCity Gameplay</Description>
     </EntryPoint>
+    -->
 
     <EntryPoint type="InGameUIAddin" file="Modules/CrisisCorruption/CorruptionCore.lua">
       <Name>Corruption</Name>
@@ -3237,11 +3292,6 @@
     <EntryPoint type="InGameUIAddin" file="Modules/CrisisRevolt/CrisisRevolt.lua">
       <Name>CrisisRevolt</Name>
       <Description>CrisisRevolt</Description>
-    </EntryPoint>
-
-     <EntryPoint type="InGameUIAddin" file="UI/Override/AnnexCity_Gameplay.lua">
-      <Name>AnnexCity_Gameplay</Name>
-      <Description>AnnexCity Gameplay</Description>
     </EntryPoint>
 
   
