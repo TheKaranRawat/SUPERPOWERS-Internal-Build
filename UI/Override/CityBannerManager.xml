@@ -31,7 +31,7 @@
 				<Image Anchor="L,C" AnchorSide="O,I" Color="PlayerColor2,180" Size="32,32" Texture="Assets/UI/Art/Icons/CityBannerLeftBackground.dds" ID="CityBannerRightBackground" ToolTip="">
 					<Image Anchor="C,C" Size="32,32" Texture="Assets/UI/Art/Icons/CityBannerLeftBackgroundHL.dds" Hidden="0"/>
 					<!-- CityPopulation  -->
-					<Label Anchor="C,C" Offset="0,0" Font="InstrumentItalic16" Color0="Black,255" Color1="White,255" FontStyle="Soft" ID="CityPopulation" Hidden="0" ForceNonIME="1"/>
+					<Label Anchor="C,C" Offset="0,0" Font="InstrumentItalic20" Color0="White,235" Color1="Black,185" FontStyle="Stroke" ID="CityPopulation" Hidden="0" ForceNonIME="1"/>
 				</Image>
 			</Image>
 			<!-- CityBannerBackgroundHL -->
@@ -147,7 +147,7 @@
 					<Image Anchor="C,C" Size="32,32" Texture="Assets/UI/Art/Icons/CityBannerLeftBackgroundHL.dds"/>
 					<Image Anchor="C,C" Size="32,32" Texture="Assets/UI/Art/Icons/CityBannerFrameLeft.dds"/>
 					<!-- OtherCityBanner CityPopulation -->
-					<Label Anchor="C,C" Offset="6,1" Font="InstrumentItalic16" Color1="255,255,255,255" Color0="0,0,0,255" FontStyle="Shadow" ID="CityPopulation" ForceNonIME="1" Hidden="0"/>
+					<Label Anchor="C,C" Offset="6,1" Font="InstrumentItalic20" Color0="White,235" Color1="Black,185" FontStyle="Stroke" ID="CityPopulation" ForceNonIME="1" Hidden="0"/>
 				</Image>
 				<Image Anchor="R,C" AnchorSide="O,I" Size="32,32" Color="Black.180" Texture="Assets/UI/Art/Icons/CityBannerRightBackground.dds" ID="RightBackground">
 					<Image Anchor="C,C" Size="32,32" Texture="Assets/UI/Art/Icons/CityBannerRightBackgroundHL.dds"/>
