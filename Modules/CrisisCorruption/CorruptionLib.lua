@@ -8,7 +8,18 @@ local L = CorruptionLib
 ------------------------------------------------------------------
 -- CONFIG
 ------------------------------------------------------------------
-L.FREE_CITIES       = 3     -- cities that cause no corruption
+L.FREE_CITIES       = 4     -- fallback for map sizes not listed below (e.g. modded sizes)
+
+-- Cities that cause no corruption, by map size.
+L.FREE_CITIES_BY_MAP = {
+	{ Type = "WORLDSIZE_DUEL",     Cities = 4 },
+	{ Type = "WORLDSIZE_TINY",     Cities = 4 },
+	{ Type = "WORLDSIZE_SMALL",    Cities = 4 },
+	{ Type = "WORLDSIZE_STANDARD", Cities = 4 },
+	{ Type = "WORLDSIZE_LARGE",    Cities = 5 },
+	{ Type = "WORLDSIZE_HUGE",     Cities = 6 },
+}
+
 L.PER_CITY          = 10     -- corruption per city beyond the free ones
 L.STEP              = 5     -- corruption is rounded DOWN to multiples of this (min 1)
 L.MAX               = 100   -- corruption ceiling (min 1)
@@ -27,10 +38,10 @@ L.STRIP_UNAFFECTED  = false
 
 -- Corruption removed per tech owned.
 L.REDUCTION_TECHS = {
-	{ Type = "TECH_CIVIL_SERVICE", Amount = 5 },
-	{ Type = "TECH_ECONOMICS",     Amount = 5 },
-	{ Type = "TECH_COMPUTERS",     Amount = 5 },
-	{ Type = "TECH_INTERNET",     Amount = 5 },
+	{ Type = "TECH_CIVIL_SERVICE", Amount = 10 },
+	{ Type = "TECH_ECONOMICS",     Amount = 10 },
+	{ Type = "TECH_COMPUTERS",     Amount = 10 },
+	{ Type = "TECH_INTERNET",     Amount = 10 },
 }
 
 -- Corruption removed per building (Amount is POSITIVE = corruption removed).
@@ -38,8 +49,8 @@ L.REDUCTION_TECHS = {
 --   Cap (optional) : maximum total this entry can remove
 L.REDUCTION_BUILDINGS = {
 	-- { Type = "BUILDING_COURTHOUSE", Amount = 2, PerCity = true, Cap = 30 },
-	{ Type = "BUILDING_KREMLIN",  Amount = 5, PerCity = false, Cap = 20 },
-	{ Type = "BUILDING_PENTAGON", Amount = 5, PerCity = false, Cap = 20 },
+	{ Type = "BUILDING_KREMLIN",  Amount = 10, PerCity = false, Cap = 20 },
+	{ Type = "BUILDING_PENTAGON", Amount = 10, PerCity = false, Cap = 20 },
 }
 
 L.MAX_REDUCTION = 100       -- cap on total reduction from all sources
@@ -82,6 +93,17 @@ local function NameOf(tableName, typeString)
 		return Locale.ConvertTextKey(row.Description)
 	end
 	return typeString
+end
+
+-- Free cities for the current map size. The map size is the same on every machine.
+function L.GetFreeCities()
+	local world = GameInfo.Worlds[Map.GetWorldSize()]
+	if world ~= nil then
+		for i, e in ipairs(L.FREE_CITIES_BY_MAP) do
+			if e.Type == world.Type then return e.Cities end
+		end
+	end
+	return L.FREE_CITIES
 end
 
 -- Single source of truth for reductions. withNames=true also resolves display names (UI only:
@@ -142,7 +164,7 @@ end
 -- Returns corruption (0..MAX, multiple of STEP), city count, total reduction, base (from cities).
 function L.GetCorruptionForPlayer(player)
 	local cities = player:GetNumCities()
-	local base = (cities - L.FREE_CITIES) * L.PER_CITY
+	local base = (cities - L.GetFreeCities()) * L.PER_CITY
 	if base < 0 then base = 0 end
 	local reduction = L.GetReduction(player)
 
@@ -184,9 +206,10 @@ function L.BuildTooltip(player)
 
 	-- Sources
 	head("TXT_KEY_CORRUPTION_TT_SOURCES")
-	local counted = cities - L.FREE_CITIES
+	local free = L.GetFreeCities()
+	local counted = cities - free
 	if counted < 0 then counted = 0 end
-	add("[ICON_BULLET] " .. T("TXT_KEY_CORRUPTION_TT_CITIES", cities, L.FREE_CITIES, counted, L.PER_CITY)
+	add("[ICON_BULLET] " .. T("TXT_KEY_CORRUPTION_TT_CITIES", cities, free, counted, L.PER_CITY)
 		.. " [COLOR_NEGATIVE_TEXT]+" .. base .. "[ENDCOLOR]")
 	add("")
 
