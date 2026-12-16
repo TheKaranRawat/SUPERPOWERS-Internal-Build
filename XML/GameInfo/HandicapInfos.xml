@@ -15,7 +15,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -64,7 +64,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -114,7 +114,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -169,7 +169,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -196,7 +196,7 @@
 				<AIDeclareWarProb>100</AIDeclareWarProb>
 				<AIWorkRateModifier>200</AIWorkRateModifier>
 				<AIUnhappinessPercent>90</AIUnhappinessPercent>
-				<AIGrowthPercent>90</AIGrowthPercent>
+				<AIGrowthPercent>80</AIGrowthPercent>
 				<AITrainPercent>90</AITrainPercent>
 				<AIWorldTrainPercent>90</AIWorldTrainPercent>
 				<AIConstructPercent>50</AIConstructPercent>
@@ -224,7 +224,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>5</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -253,7 +253,7 @@
 				<AIDeclareWarProb>100</AIDeclareWarProb>
 				<AIWorkRateModifier>250</AIWorkRateModifier>
 				<AIUnhappinessPercent>80</AIUnhappinessPercent>
-				<AIGrowthPercent>90</AIGrowthPercent>
+				<AIGrowthPercent>75</AIGrowthPercent>
 				<AITrainPercent>75</AITrainPercent>
 				<AIWorldTrainPercent>100</AIWorldTrainPercent>
 				<AIConstructPercent>40</AIConstructPercent>
@@ -281,7 +281,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>10</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>100</UnitCostPercent>
@@ -308,7 +308,7 @@
 				<AIDeclareWarProb>150</AIDeclareWarProb>
 				<AIWorkRateModifier>250</AIWorkRateModifier>
 				<AIUnhappinessPercent>80</AIUnhappinessPercent>
-				<AIGrowthPercent>90</AIGrowthPercent>
+				<AIGrowthPercent>70</AIGrowthPercent>
 				<AITrainPercent>60</AITrainPercent>
 				<AIWorldTrainPercent>100</AIWorldTrainPercent>
 				<AIConstructPercent>30</AIConstructPercent>
@@ -336,7 +336,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>15</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>120</UnitCostPercent>
@@ -364,7 +364,7 @@
 				<AIDeclareWarProb>200</AIDeclareWarProb>
 				<AIWorkRateModifier>350</AIWorkRateModifier>
 				<AIUnhappinessPercent>75</AIUnhappinessPercent>
-				<AIGrowthPercent>80</AIGrowthPercent>
+				<AIGrowthPercent>70</AIGrowthPercent>
 				<AITrainPercent>55</AITrainPercent>
 				<AIWorldTrainPercent>100</AIWorldTrainPercent>
 				<AIConstructPercent>30</AIConstructPercent>
@@ -392,7 +392,7 @@
 				<Gold>0</Gold>
 				<GoldFreeUnits>20</GoldFreeUnits>
 				<ProductionFreeUnits>5</ProductionFreeUnits>
-				<ProductionFreeUnitsPopulationPercent>7</ProductionFreeUnitsPopulationPercent>
+				<ProductionFreeUnitsPopulationPercent>10</ProductionFreeUnitsPopulationPercent>
 				<ProductionFreeUnitsPerCity>2</ProductionFreeUnitsPerCity>
 				<RouteCostPercent>100</RouteCostPercent>
 				<UnitCostPercent>200</UnitCostPercent>
@@ -420,7 +420,7 @@
 				<AIDeclareWarProb>400</AIDeclareWarProb>
 				<AIWorkRateModifier>400</AIWorkRateModifier>
 				<AIUnhappinessPercent>70</AIUnhappinessPercent>
-				<AIGrowthPercent>70</AIGrowthPercent>
+				<AIGrowthPercent>65</AIGrowthPercent>
 				<AITrainPercent>50</AITrainPercent>
 				<AIWorldTrainPercent>100</AIWorldTrainPercent>
 				<AIConstructPercent>30</AIConstructPercent>
