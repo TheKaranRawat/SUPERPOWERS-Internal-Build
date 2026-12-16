@@ -60,7 +60,7 @@ local Config = {
 	INCLUDE_HUMANS         = true,    -- ... and so can every human player, whatever their rank
 	ANY_ERA                = false,    -- true = any era; false = only the eras in ELIGIBLE_ERAS
 	ELIGIBLE_ERAS          = { "ERA_MEDIEVAL", "ERA_RENAISSANCE", "ERA_INDUSTRIAL", "ERA_MODERN", "ERA_WORLDWAR", "ERA_POSTMODERN" },
-	MIN_CITIES             = 3,       -- at least this many cities (human or AI)
+	MIN_CITIES             = 1,       -- at least this many cities (human or AI)
 	UNHAPPY_TURNS_REQUIRED = 10,      -- consecutive turns below the threshold (the countdown)
 	HAPPINESS_THRESHOLD    = 0,       -- excess happiness BELOW this counts as unhappy
 	MAX_ACTIVE_CONQUERORS  = 3,       -- never more than this many alive at once
@@ -107,6 +107,8 @@ local Config = {
 	                                         -- "ALL"     = every city in the world (incl. city-states)
 	CITY_CAPTURE_KILLS_GARRISON = true,      -- units inside the city die when it falls;
 	                                         -- false = a garrisoned city can not be captured this way
+	CITY_DAMAGE_PERCENT_HUMAN  = 10,
+	CITY_DAMAGE_PERCENT_AI     = 5,
 
 	-- ===== Units =====
 	GENERAL_UNIT           = "UNIT_GREAT_GENERAL",
@@ -161,9 +163,9 @@ local Config = {
 
 	-- Message texts. Placeholders: {CIV} victim civ, {NAME} general's name, {TURNS} turns left,
 	-- {CITY} city name. Set a message to "" to disable it.
-	MESSAGE_COUNTDOWN_START    = "Unrest in {CIV}! If happiness is not restored, a Conqueror will invade in {TURNS} turns.",
-	MESSAGE_COUNTDOWN_MIDWAY   = "The unrest in {CIV} continues! A Conqueror will invade in {TURNS} turns unless happiness is restored.",
-	MESSAGE_COUNTDOWN_SUMMARY  = "Conqueror invasion approaching",
+	MESSAGE_COUNTDOWN_START    = "Unrest in {CIV}! If happiness is not restored, a Conqueror will invade soon.",
+	MESSAGE_COUNTDOWN_MIDWAY   = "The unrest in {CIV} continues! Rumors speak of a Conqueror arriving shortly unless happiness is restored.",
+	MESSAGE_COUNTDOWN_SUMMARY  = "Great Invasion approaching",
 
 	MESSAGE_SPAWN              = "A Conqueror has appeared in {CIV} lands. He will rage across the empire until he is subdued.",
 	MESSAGE_SPAWN_SUMMARY      = "A Conqueror has appeared!",
@@ -171,13 +173,15 @@ local Config = {
 	-- Event banner (LuaEvents.EventBanner_Post), posted for every player when an invasion starts
 	-- (the first Conqueror only, not successors). {CIV}, {NAME} and {CITY} are filled in by this
 	-- script. Set BANNER_TITLE to "" to disable the banner.
-	BANNER_TITLE               = "A Conqueror Rises",
-	BANNER_DESC                = "The Conqueror {NAME} has appeared in {CIV} lands near {CITY}.",
-	MESSAGE_SUCCESSOR          = "Another Conqueror has appeared in {CIV} lands. The empire will not know peace until he is subdued.",
+	BANNER_TITLE               = "Scourge of God",
+	BANNER_DESC                = "The Conqueror {NAME} has appeared in {CIV} lands near {CITY}. There are rumors of numerous incoming reinforcements unless stopped.",
+	CAPTURE_BANNER_TITLE = "A Thousand Cries",
+	CAPTURE_BANNER_DESC  = "The city of {CITY} has fallen to the Conqueror's brutal horde! When will this barbarism end?!",
+	MESSAGE_SUCCESSOR          = "Another Conqueror has appeared in {CIV} lands. When will this scourge finally end?",
 
-	MESSAGE_REINFORCE_WARNING  = "The Conqueror {NAME} is rallying more warriors. Reinforcements will arrive in {TURNS} turn(s).",
-	MESSAGE_REINFORCE_SUMMARY  = "Conqueror reinforcements incoming",
-	MESSAGE_SUCCESSOR_WARNING  = "Word spreads that another Conqueror will rise in {CIV} lands in {TURNS} turn(s).",
+	MESSAGE_REINFORCE_WARNING  = "The Conqueror {NAME} is rallying more reinforcements who will arrive shortly",
+	MESSAGE_REINFORCE_SUMMARY  = "Invasion reinforcements incoming",
+	MESSAGE_SUCCESSOR_WARNING  = "Rumors spreads of another Conqueror approaching the lands of {CIV} soon",
 	MESSAGE_SUCCESSOR_SUMMARY  = "Another Conqueror is coming",
 
 	MESSAGE_CITY_CAPTURED      = "{CITY} has fallen to the Conqueror's horde!",
@@ -188,20 +192,20 @@ local Config = {
 
 	-- ===== Names, used in list order (avoid the characters  | ~ , :  in names) =====
 	GENERAL_NAMES = {
-		"Drogath the Unbroken",
-		"Varyn Blackbanner",
-		"Ostrava the Scourge",
-		"Kharzul Ironhand",
-		"Temuge the Ravager",
-		"Baldric Ashbringer",
-		"Morwen the Wolf",
-		"Ulric Redhand",
-		"Sarkan the Pale",
-		"Hrothgar Doomrider",
-		"Zhurak Bonecrown",
-		"Isembard the Hollow",
-		"Vorgrim Skullsplitter",
-		"Aldric the Merciless",
+		"Attila the Scourge",
+		"Genghis Khan",
+		"Timur the Lame",
+		"Vlad the Impaler",
+		"Ivan the Terrible",
+		"Alaric the Goth",
+		"Genseric the Vandal",
+		"Brennus of the Senones",
+		"Hannibal Barca",
+		"Hernán Cortés",
+		"Francisco Pizarro",
+		"Spartacus the Brave",
+		"Subutai the Valiant",
+		"Arminus of Cherusci ",
 	},
 
 	UNIT_NAMES = {
@@ -750,6 +754,20 @@ local function PostSpawnBanner(pid, target, name, city, x, y)
 	if not ok then print("[Conqueror] EventBanner_Post failed: " .. tostring(err)) end
 end
 
+local function PostCaptureBanner(victimId, civ, cityName, x, y)
+	if Config.CAPTURE_BANNER_TITLE == "" then return end
+	local ok, err = pcall(function()
+		LuaEvents.EventBanner_Post({
+			title   = Config.CAPTURE_BANNER_TITLE,
+			desc    = Fill(Config.CAPTURE_BANNER_DESC, { CIV = civ, CITY = cityName }),
+			icon    = { unit = Config.GENERAL_UNIT },
+			leftCiv = victimId,
+			plot    = { x = x, y = y },
+		})
+	end)
+	if not ok then print("[Conqueror] Capture banner failed: " .. tostring(err)) end
+end
+
 -- Call after a failed spawn. Counts the failed turn and returns true once the retry cap is
 -- reached (the counter is reset then, so the next attempt cycle starts fresh).
 local function SpawnRetriesExhausted(pid)
@@ -883,12 +901,20 @@ local function CaptureCity(barb, t)
 		return false
 	end
 	local taken = t.plot:GetPlotCity()
-	local building = GameInfoTypes.BUILDING_CONQUEROR_ORDER
-	if taken and building and taken:GetOwner() == Cache.barbId then
-		taken:SetNumRealBuilding(building, 1)
+	if taken and taken:GetOwner() == Cache.barbId then
+		taken:SetPuppet(false)    -- annexed, not a puppet
+		taken:SetOccupied(true)   -- conquered city, which the courthouse then offsets
+
+		local courthouse = GameInfoTypes.BUILDING_COURTHOUSE
+		if courthouse then taken:SetNumRealBuilding(courthouse, 1) end
+
+		local order = GameInfoTypes.BUILDING_CONQUEROR_ORDER
+		if order then taken:SetNumRealBuilding(order, 1) end
+
+		taken:ChangeResistanceTurns(-taken:GetResistanceTurns())
 	end
 	--prevents razing
-	--StopRazing(barb)
+	StopRazing(barb)
 
 	local now = t.plot:GetPlotCity()
 	return now ~= nil and now:GetOwner() == Cache.barbId
@@ -942,6 +968,7 @@ local function ScanCityCaptures(barb)
 		local t = targets[i]
 		if CaptureCity(barb, t) then
 			Log("City " .. t.name .. " of player " .. t.owner .. " captured by barbarians")
+			PostCaptureBanner(t.owner, t.civ, t.name, t.x, t.y)
 			if Config.MESSAGE_CITY_CAPTURED ~= "" then
 				Broadcast(Fill(Config.MESSAGE_CITY_CAPTURED, { CIV = t.civ, CITY = t.name }),
 					Config.MESSAGE_CITY_CAPTURED_SUMMARY, t.owner, t.x, t.y, false)
@@ -1096,7 +1123,8 @@ local function PushMoveTo(unit, x, y, attack)
 end
 
 --local RANGED_DAMAGE, MELEE_DAMAGE = 15, 10   -- city damage per unit per turn
-local CITY_DAMAGE_PERCENT = 10   -- % of the city's max HP, per unit per turn
+--local CITY_DAMAGE_PERCENT = 10   -- % of the city's max HP, per unit per turn
+-- % of a city's max HP removed per horde unit per turn
 
 local function RushUnit(unit, targets)
 	local t, dist = NearestTarget(unit, targets)
@@ -1109,7 +1137,11 @@ local function RushUnit(unit, targets)
 	if dist <= want then
 		local city = t.plot:GetPlotCity()
 		--local dmg = ranged and RANGED_DAMAGE or MELEE_DAMAGE
-		local dmg = math.floor(city:GetMaxHitPoints() * CITY_DAMAGE_PERCENT / 100)
+		--local dmg = math.floor(city:GetMaxHitPoints() * CITY_DAMAGE_PERCENT / 100)
+		local owner = Players[city:GetOwner()]
+		local percent = owner:IsHuman() and Config.CITY_DAMAGE_PERCENT_HUMAN
+			or Config.CITY_DAMAGE_PERCENT_AI
+		local dmg = math.floor(city:GetMaxHitPoints() * percent / 100)
 		city:SetDamage(math.min(city:GetMaxHitPoints() - 1, city:GetDamage() + dmg))
 		Log("Unit " .. unit:GetID() .. " ATTACKS " .. t.x .. "," .. t.y .. ", city damage now " .. city:GetDamage())
 
@@ -1118,6 +1150,7 @@ local function RushUnit(unit, targets)
 			local name, civ = CityName(city), CivName(Players[t.owner])
 			if CaptureCity(Players[Cache.barbId], t) then
 				Log("City " .. name .. " captured by barbarians")
+				PostCaptureBanner(t.owner, civ, name, t.x, t.y)
 				if Config.MESSAGE_CITY_CAPTURED ~= "" then
 					Broadcast(Fill(Config.MESSAGE_CITY_CAPTURED, { CIV = civ, CITY = name }),
 						Config.MESSAGE_CITY_CAPTURED_SUMMARY, t.owner, t.plot:GetX(), t.plot:GetY(), false)
@@ -1223,7 +1256,7 @@ local function OnTick(turn)
 	local barb = Players[Cache.barbId]
 	if not barb then return end
 	--prevents razing
-	--StopRazing(barb)
+	StopRazing(barb)
 
 	-- 1) which conquerors are still alive?  (killed OR captured counts as defeated)
 	local alive = {}
