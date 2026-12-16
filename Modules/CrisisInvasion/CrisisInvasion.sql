@@ -29,3 +29,11 @@ INSERT INTO Language_en_US (Tag, Text) VALUES
 	('TXT_KEY_PROMOTION_CONQUEROR_HORDE_HELP', '+100% [ICON_STRENGTH] Combat Strength.'),
 	('TXT_KEY_PROMOTION_CONQUEROR_SIEGE', 'Conqueror''s Siege'),
 	('TXT_KEY_PROMOTION_CONQUEROR_SIEGE_HELP', '+50% [ICON_STRENGTH] Combat Strength when attacking Cities.');
+
+INSERT INTO BuildingClasses (Type, DefaultBuilding, Description)
+VALUES ('BUILDINGCLASS_CONQUEROR_ORDER', 'BUILDING_CONQUEROR_ORDER', 'Conqueror''s Order');
+
+INSERT INTO Buildings (Type, BuildingClass, Description, Cost, FaithCost,
+    GreatWorkCount, NeverCapture, NukeImmune, ConquestProb, UnmoddedHappiness)
+VALUES ('BUILDING_CONQUEROR_ORDER', 'BUILDINGCLASS_CONQUEROR_ORDER', 'Conqueror''s Order',
+    -1, -1, -1, 1, 1, 0, 100);

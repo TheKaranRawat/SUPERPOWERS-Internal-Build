@@ -60,11 +60,11 @@ local Config = {
 	INCLUDE_HUMANS         = true,    -- ... and so can every human player, whatever their rank
 	ANY_ERA                = false,    -- true = any era; false = only the eras in ELIGIBLE_ERAS
 	ELIGIBLE_ERAS          = { "ERA_MEDIEVAL", "ERA_RENAISSANCE", "ERA_INDUSTRIAL", "ERA_MODERN", "ERA_WORLDWAR", "ERA_POSTMODERN" },
-	MIN_CITIES             = 1,       -- at least this many cities (human or AI)
+	MIN_CITIES             = 3,       -- at least this many cities (human or AI)
 	UNHAPPY_TURNS_REQUIRED = 10,      -- consecutive turns below the threshold (the countdown)
 	HAPPINESS_THRESHOLD    = 0,       -- excess happiness BELOW this counts as unhappy
 	MAX_ACTIVE_CONQUERORS  = 3,       -- never more than this many alive at once
-	INVASION_COOLDOWN_TURNS = 40,    -- after an invasion is defeated (its last Conqueror dies), no new
+	INVASION_COOLDOWN_TURNS = 30,    -- after an invasion is defeated (its last Conqueror dies), no new
 	                                  -- invasion can start for at least this many turns. The unhappiness
 	                                  -- countdown does not run during the cooldown. 0 = no cooldown.
 
@@ -116,9 +116,9 @@ local Config = {
 	INITIAL_CAVALRY_ARCHER = 1,
 	INITIAL_ARTILLERY      = 2,
 
-	REINFORCE_INTERVAL         = 3,   -- every N turns after the spawn turn
-	REINFORCE_CAVALRY          = 1,
-	REINFORCE_CAVALRY_ARCHER   = 1,
+	REINFORCE_INTERVAL         = 4,   -- every N turns after the spawn turn
+	REINFORCE_CAVALRY          = 2,
+	REINFORCE_CAVALRY_ARCHER   = 2,
 	REINFORCE_ARTILLERY        = 1,
 	REINFORCE_BELOW            = 20,  -- only reinforce if fewer than this many barbarian units ...
 	REINFORCE_RADIUS           = 10,  -- ... within this many tiles of the general Does he need more troops?
@@ -133,7 +133,7 @@ local Config = {
 	TECH_TIERS_ABOVE       = 1,       -- 1 = next upgrade, 2 = two tiers above the player, ...
 	UNIT_POOLS = {
 		CAVALRY        = { "UNIT_HORSEMAN", "UNIT_KNIGHT", "UNIT_LANCER", "UNIT_CAVALRY", "UNIT_TANK", "UNIT_MODERN_ARMOR" },
-		CAVALRY_ARCHER = { "UNIT_CHARIOT_ARCHER", "UNIT_MONGOLIAN_KESHIK" },
+		CAVALRY_ARCHER = { "UNIT_CHARIOT_ARCHER", "UNIT_MONGOLIAN_KESHIK", "UNIT_IROQUOIAN_MUSKETEER", "UNIT_SWEDISH_CAROLEAN", "UNIT_FRENCH_FOREIGNLEGION" },
 		ARTILLERY      = { "UNIT_CATAPULT", "UNIT_TREBUCHET", "UNIT_CANNON", "UNIT_ARTILLERY", "UNIT_ROCKET_ARTILLERY" },
 	},
 
@@ -142,7 +142,7 @@ local Config = {
 	-- If no city of the empire has room, the attempt is retried next turn, at most this many turns
 	-- in a row. Then the script gives up: a new invasion has to rebuild its full unhappiness
 	-- countdown, a successor is simply skipped.
-	SPAWN_MAX_RETRIES        = 5,
+	SPAWN_MAX_RETRIES        = 3,
 	SPAWN_MIN_DIST_FROM_CITY = 3,     -- preferred distance from the city
 	SPAWN_MAX_DIST_FROM_CITY = 6,     -- only used if the closer rings are full
 	ESCORT_RADIUS            = 3,     -- escorts start within this many tiles of the general
@@ -856,6 +856,15 @@ local function HasAdjacentBarbarian(city)
 	return false
 end
 
+local function StopRazing(barb)
+	for city in barb:Cities() do
+		if city:IsRazing() then
+			city:DoTask(TaskTypes.TASK_UNRAZE, -1, -1, -1)
+			Log("Stopped razing " .. CityName(city))
+		end
+	end
+end
+
 local function CaptureCity(barb, t)
 	local city = t.plot:GetPlotCity()
 	if not city or city:GetOwner() ~= t.owner then return false end
@@ -873,6 +882,13 @@ local function CaptureCity(barb, t)
 		print("[Conqueror] AcquireCity failed: " .. tostring(err))
 		return false
 	end
+	local taken = t.plot:GetPlotCity()
+	local building = GameInfoTypes.BUILDING_CONQUEROR_ORDER
+	if taken and building and taken:GetOwner() == Cache.barbId then
+		taken:SetNumRealBuilding(building, 1)
+	end
+	--prevents razing
+	--StopRazing(barb)
 
 	local now = t.plot:GetPlotCity()
 	return now ~= nil and now:GetOwner() == Cache.barbId
@@ -1096,6 +1112,19 @@ local function RushUnit(unit, targets)
 		local dmg = math.floor(city:GetMaxHitPoints() * CITY_DAMAGE_PERCENT / 100)
 		city:SetDamage(math.min(city:GetMaxHitPoints() - 1, city:GetDamage() + dmg))
 		Log("Unit " .. unit:GetID() .. " ATTACKS " .. t.x .. "," .. t.y .. ", city damage now " .. city:GetDamage())
+
+		local hp = city:GetMaxHitPoints() - city:GetDamage()
+		if Config.CITY_CAPTURE_ENABLED and hp <= Config.CITY_CAPTURE_HP and HasAdjacentBarbarian(city) then
+			local name, civ = CityName(city), CivName(Players[t.owner])
+			if CaptureCity(Players[Cache.barbId], t) then
+				Log("City " .. name .. " captured by barbarians")
+				if Config.MESSAGE_CITY_CAPTURED ~= "" then
+					Broadcast(Fill(Config.MESSAGE_CITY_CAPTURED, { CIV = civ, CITY = name }),
+						Config.MESSAGE_CITY_CAPTURED_SUMMARY, t.owner, t.plot:GetX(), t.plot:GetY(), false)
+				end
+			end
+		end
+
 		return
 	end
 
@@ -1193,6 +1222,8 @@ local function OnTick(turn)
 	if Config.RESPECT_NO_BARBARIANS and Game.IsOption(GameOptionTypes.GAMEOPTION_NO_BARBARIANS) then return end
 	local barb = Players[Cache.barbId]
 	if not barb then return end
+	--prevents razing
+	--StopRazing(barb)
 
 	-- 1) which conquerors are still alive?  (killed OR captured counts as defeated)
 	local alive = {}
