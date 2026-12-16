@@ -19,17 +19,18 @@ local C = CorruptionLib
 
 local CFG = {
     CheckInterval      = 20,
-    CorruptionLimit    = 60,     -- revolt if corruption is strictly greater than this
+    CorruptionLimit    = 75,     -- revolt if corruption is strictly greater than this
     WarnOneTurnBefore  = true,   -- warning notification (humans only)
 
     -- Who can have cities revolt (CorruptionLib.AFFECT_HUMANS / AFFECT_AI must also allow it)
     RevoltForHumans    = true,
     RevoltForAI        = true,
+    AILimitMultiplier  = 0.7,    -- AI revolt limit = CorruptionLimit x this (below 1 = AI revolts sooner)
 
     IncludeCityStates  = true,  -- may city-states be restored as owners?
     ProtectCapitals    = true,
     ProtectLastCity    = true,
-    ImmuneAfterTurns   = 200,    -- cities held this many turns can no longer revolt (0 = disabled)
+    ImmuneAfterTurns   = 150,    -- cities held this many turns can no longer revolt (0 = disabled)
     StopWhenBelowLimit = true,  -- true: stop flipping once corruption drops to the limit
     Debug              = true,
 
@@ -77,6 +78,15 @@ local function IsRevoltTarget(pPlayer)
     if not C.IsAffected(pPlayer) then return false end  -- alive major civ with corruption enabled
     if pPlayer:IsHuman() then return CFG.RevoltForHumans == true end
     return CFG.RevoltForAI == true
+end
+
+--------------------------------------------------------------------
+-- Revolt limit: scaled by a configurable multiplier for AI players
+--------------------------------------------------------------------
+local function GetRevoltLimit(pPlayer)
+    if pPlayer:IsHuman() then return CFG.CorruptionLimit end
+    -- small epsilon so float error can't drop a whole number by 1
+    return math.floor(CFG.CorruptionLimit * CFG.AILimitMultiplier + 0.000001)
 end
 
 --------------------------------------------------------------------
@@ -321,7 +331,7 @@ local function OnPlayerDoTurn(iPlayer)
     if not IsRevoltTarget(pPlayer) then return end
 
     local corruption = C.GetCorruptionForPlayer(pPlayer)
-    if corruption <= CFG.CorruptionLimit then return end
+    if corruption <= GetRevoltLimit(pPlayer) then return end
 
     local rebels = CollectRebels(pPlayer, isRevoltTurn and 0 or 1)
     if #rebels == 0 then return end
@@ -379,7 +389,7 @@ local function OnPlayerDoTurn(iPlayer)
     local flips = 0
     for _, cityID in ipairs(rebels) do
         if flips >= flipTarget then break end
-        if CFG.StopWhenBelowLimit and C.GetCorruptionForPlayer(pPlayer) <= CFG.CorruptionLimit then break end
+        if CFG.StopWhenBelowLimit and C.GetCorruptionForPlayer(pPlayer) <= GetRevoltLimit(pPlayer) then break end
 
         local pCity = pPlayer:GetCityByID(cityID)
         if pCity and IsEligible(pPlayer, pCity, 0) then
