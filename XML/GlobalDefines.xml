@@ -399,12 +399,12 @@
 		<!-- UPRISING/ REBELLION-->
 
 		<Update>
-			<Set Value="5"/>
+			<Set Value="10"/>
 			<Where Name="UPRISING_COUNTER_POSSIBLE" />
 		</Update>
 
 		<Update>
-			<Set Value="5"/>
+			<Set Value="10"/>
 			<Where Name="UPRISING_COUNTER_MIN" />
 		</Update>
 
