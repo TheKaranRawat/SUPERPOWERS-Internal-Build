@@ -2053,19 +2053,33 @@ function DisplayDeal()
                     Controls.UsTableStrategicStack:SetHide( false );
 	                g_UsTableResources[ data1 ].AmountEdit:SetText( data2 );
                 else
-                    Controls.UsTableLuxuryStack:SetHide( false );
-                end
+					Controls.UsTableLuxuryStack:SetHide( false );
+					local row = GameInfo.Resources[ data1 ];
+					g_UsTableResources[ data1 ].Button:SetText( row.IconString .. " " .. Locale.ConvertTextKey( row.Description ) .. " (" .. data2 .. ")" );
+				end
             else
 				
                 g_ThemTableResources[ data1 ].Container:SetHide( false );
 				g_ThemTableResources[ data1 ].DurationEdit:LocalizeAndSetText( "TXT_KEY_DIPLO_TURNS", duration );
-                
+				
+				--[[ allow multiple luxury purchasing 
                 if( GameInfo.Resources[ data1 ].ResourceUsage == 1 ) then -- is strategic
                     Controls.ThemTableStrategicStack:SetHide( false );
 	                g_ThemTableResources[ data1 ].AmountEdit:SetText( data2 );
                 else
                     Controls.ThemTableLuxuryStack:SetHide( false );
                 end
+				]]--
+
+				if( GameInfo.Resources[ data1 ].ResourceUsage == 1 ) then -- is strategic
+					Controls.ThemTableStrategicStack:SetHide( false );
+					g_ThemTableResources[ data1 ].AmountEdit:SetText( data2 );
+				else
+					Controls.ThemTableLuxuryStack:SetHide( false );
+					g_ThemTableResources[ data1 ].AmountEdit:SetText( data2 );
+				end
+
+
             end
             
             g_UsPocketResources[ data1 ].Button:SetHide( true );
@@ -2743,6 +2757,7 @@ do
     AddTableStrategic( row, 0, Controls.ThemTableStrategicStack  );
 end 
 
+--[[ disable old allow multiple purchase luxuries 
 for row in GameInfo.Resources( "ResourceUsage = 2" ) 
 do 
     --print( "adding lux: " .. row.Type );
@@ -2751,7 +2766,17 @@ do
     AddTableLuxury(    row, 1, Controls.UsTableLuxuryStack    );
     AddTableLuxury(    row, 0, Controls.ThemTableLuxuryStack  );
 end 
+]]--
 
+for row in GameInfo.Resources( "ResourceUsage = 2" ) 
+do 
+    --print( "adding lux: " .. row.Type );
+    AddPocketResource( row, 1, Controls.UsPocketLuxuryStack   );
+    AddPocketResource( row, 0, Controls.ThemPocketLuxuryStack );
+    AddTableLuxury(    row, 1, Controls.UsTableLuxuryStack    );
+    AddTableStrategic( row, 0, Controls.ThemTableLuxuryStack  );	-- gives their luxuries a quantity box
+    g_LuxuryList[ row.ID ] = true;	-- AddTableStrategic sets this to false, so set it back
+end
 
 -----------------------------------------------------------------------------------------------------------------------
 -- Handle votes
