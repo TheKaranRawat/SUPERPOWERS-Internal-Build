@@ -147,8 +147,6 @@
     <File md5="D072AA922B6D69B340EAFDCE9623F0D2" import="1">UI/Override/ReplayViewer.xml</File>
     <File md5="10889F05EB103A01E518C0AD0C3CB393" import="1">UI/Override/ReligionOverview.lua</File>
     <File md5="F3377F556DDFA003DB02F98DEC0A7BA2" import="1">UI/Override/ToolTips.xml</File>
-    <File md5="D8F996770A26E2E4B0D7A436BF9D9B8D" import="1">UI/Override/TradeRouteOverview.lua</File>
-    <File md5="3238507103B0D50EE759D30603938698" import="1">UI/Override/TradeRouteOverview.xml</File>
     <File md5="D9399F116F77A80D5089335A0959673D" import="1">UI/Override/GenericWorldAnchor.lua</File>
     <File md5="42AFB9D758B03D1EF53171B6CEC502FA" import="1">UI/Override/ResourceIconManager.lua</File>
     <File md5="E8E4DE0325D6E87DAF59E046432C3061" import="1">UI/Override/ResourceIconManager.xml</File>
@@ -1143,6 +1141,7 @@
     <File md5="9ED9F667468AE4E4187D08F36DEF5EC8" import="1">UI/Override/CityView_small.xml</File>
     <File md5="885B1D46B6B7EFAB173D9F8B78E1724F" import="1">UI/Override/DiploTrade.xml</File>
     <File md5="76BAC21089B7F38045544429C1513966" import="1">UI/Override/SimpleDiploTrade.xml</File>
+    <File md5="76BAC21089B7F38045544429C1513966" import="1">UI/Override/SimpleDiploTrade.lua</File>
     <File md5="838AB04B5079036035634B243BF775B7" import="1">UI/Override/TradeLogic.lua</File>
     <File md5="7904A435E271EC546EC3EC2CB7A28149" import="1">UI/Override/TopPanel.lua</File>
     <File md5="367FB1B4BEF0479782D2E1CC624FF614" import="1">UI/Override/TopPanel.xml</File>
@@ -2902,6 +2901,12 @@
 
     <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/CrisisInvasion/CrisisInvasion.sql</File>
     <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/CrisisInvasion/CrisisInvasion.lua</File>
+
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/UIRelations/CivRelationsText.xml</File>
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/UIRelations/CivRelations.xml</File>
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/UIRelations/CivRelations.lua</File>
+
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="1">Modules/UITurnPing/TurnPing_UI.lua</File>
   
   </Files>
   <Actions>
@@ -3178,7 +3183,7 @@
       <UpdateDatabase>Modules/LuxuryBonus/LuxuryBonus_Data.sql</UpdateDatabase>
       <UpdateDatabase>Modules/CrisisInvasion/CrisisInvasion.sql</UpdateDatabase>
       
-      
+      <UpdateDatabase>Modules/UIRelations/CivRelationsText.xml</UpdateDatabase>
 
     </OnModActivated>	
   </Actions>
@@ -3333,6 +3338,16 @@
     <EntryPoint type="InGameUIAddin" file="Modules/CrisisInvasion/CrisisInvasion.lua">
       <Name>CrisisInvasion</Name>
       <Description>CrisisInvasion</Description>
+    </EntryPoint>
+
+    <EntryPoint type="InGameUIAddin" file="Modules/UIRelations/CivRelations.lua">
+      <Name>UIRelations</Name>
+      <Description>UI Relations</Description>
+    </EntryPoint>
+
+    <EntryPoint type="InGameUIAddin" file="Modules/UITurnPing/TurnPing_UI.lua">
+      <Name>TurnPing_UI</Name>
+      <Description>TurnPing_UI</Description>
     </EntryPoint>
 
     
