@@ -47,7 +47,7 @@
 				<AIWorldCreatePercent>100</AIWorldCreatePercent>
 				<AIBuildingCostPercent>100</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIAdvancedStartPercent>100</AIAdvancedStartPercent>
 				<AIWorkRateModifier>50</AIWorkRateModifier>
@@ -96,7 +96,7 @@
 				<AIWorldCreatePercent>100</AIWorldCreatePercent>
 				<AIBuildingCostPercent>100</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIAdvancedStartPercent>120</AIAdvancedStartPercent>
 				<AIStartingDefenseUnits>2</AIStartingDefenseUnits>
@@ -150,7 +150,7 @@
 				<AIWorldCreatePercent>100</AIWorldCreatePercent>
 				<AIBuildingCostPercent>66</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIPerEraModifier>-1</AIPerEraModifier>
 				<AIAdvancedStartPercent>135</AIAdvancedStartPercent>
@@ -205,7 +205,7 @@
 				<AIWorldCreatePercent>90</AIWorldCreatePercent>
 				<AIBuildingCostPercent>50</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIPerEraModifier>-1</AIPerEraModifier>
 				<AIAdvancedStartPercent>150</AIAdvancedStartPercent>
@@ -262,7 +262,7 @@
 				<AIWorldCreatePercent>100</AIWorldCreatePercent>
 				<AIBuildingCostPercent>40</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIPerEraModifier>-2</AIPerEraModifier>
 				<AIAdvancedStartPercent>170</AIAdvancedStartPercent>
@@ -317,7 +317,7 @@
 				<AIWorldCreatePercent>140</AIWorldCreatePercent>
 				<AIBuildingCostPercent>40</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIPerEraModifier>-3</AIPerEraModifier>
 				<AIAdvancedStartPercent>170</AIAdvancedStartPercent>
@@ -373,7 +373,7 @@
 				<AIWorldCreatePercent>100</AIWorldCreatePercent>
 				<AIBuildingCostPercent>50</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIPerEraModifier>-4</AIPerEraModifier>
 				<AIAdvancedStartPercent>170</AIAdvancedStartPercent>
@@ -429,7 +429,7 @@
 				<AIWorldCreatePercent>100</AIWorldCreatePercent>
 				<AIBuildingCostPercent>50</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
-				<AIUnitSupplyPercent>-60</AIUnitSupplyPercent>
+				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
 				<AIPerEraModifier>-5</AIPerEraModifier>
 				<AIAdvancedStartPercent>170</AIAdvancedStartPercent>
