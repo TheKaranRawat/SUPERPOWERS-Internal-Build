@@ -1416,7 +1416,10 @@
 			<Text>{1_Num} from Local Happiness</Text>
 		</Replace>
 
-		
+		<Row Tag="TXT_KEY_NOTIFICATION_SUMMARY_AI_TRADE_OFFER"><Text>[ICON_INTERNATIONAL_TRADE] Trade Offer</Text></Row>
+		<Row Tag="TXT_KEY_NOTIFICATION_SUMMARY_AI_DEMAND"><Text>[ICON_WAR] Demand</Text></Row>
+		<Row Tag="TXT_KEY_NOTIFICATION_SUMMARY_AI_DECLARED_WAR"><Text>[ICON_WAR] War Declared!</Text></Row>
+		<Row Tag="TXT_KEY_NOTIFICATION_SUMMARY_AI_APPROACHES"><Text>[ICON_INFLUENCE] {1_CivName} Approaches</Text></Row>
 
 
 		
