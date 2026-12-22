@@ -1345,7 +1345,7 @@
 			<Text>8 players with 6 City States.</Text>
 		</Replace>
 		<Replace Tag="TXT_KEY_WORLD_LARGE_HELP">
-			<Text>0 players with 7 City States.</Text>
+			<Text>9 players with 7 City States.</Text>
 		</Replace>
 		<Replace Tag="TXT_KEY_WORLD_HUGE_HELP">
 			<Text>10 players with 8 City States.</Text>
