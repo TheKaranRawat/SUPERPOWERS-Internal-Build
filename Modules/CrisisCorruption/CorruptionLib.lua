@@ -12,12 +12,12 @@ L.FREE_CITIES       = 4     -- fallback for map sizes not listed below (e.g. mod
 
 -- Cities that cause no corruption, by map size.
 L.FREE_CITIES_BY_MAP = {
-	{ Type = "WORLDSIZE_DUEL",     Cities = 4 },
-	{ Type = "WORLDSIZE_TINY",     Cities = 4 },
-	{ Type = "WORLDSIZE_SMALL",    Cities = 4 },
-	{ Type = "WORLDSIZE_STANDARD", Cities = 4 },
-	{ Type = "WORLDSIZE_LARGE",    Cities = 5 },
-	{ Type = "WORLDSIZE_HUGE",     Cities = 6 },
+	{ Type = "WORLDSIZE_DUEL",     Cities = 3 },
+	{ Type = "WORLDSIZE_TINY",     Cities = 3 },
+	{ Type = "WORLDSIZE_SMALL",    Cities = 3 },
+	{ Type = "WORLDSIZE_STANDARD", Cities = 3 },
+	{ Type = "WORLDSIZE_LARGE",    Cities = 4 },
+	{ Type = "WORLDSIZE_HUGE",     Cities = 5 },
 }
 
 L.PER_CITY          = 10     -- corruption per city beyond the free ones
@@ -42,7 +42,7 @@ L.REDUCTION_TECHS = {
 	{ Type = "TECH_ADMINISTRATION",     Amount = 10 },
 	{ Type = "TECH_TELEGRAPH",     Amount = 10 },
 	{ Type = "TECH_RADIO",     Amount = 10 },
-	{ Type = "TECH_COMPUTERS",     Amount = 10 },
+	--{ Type = "TECH_COMPUTERS",     Amount = 10 },
 	{ Type = "TECH_INTERNET",     Amount = 10 },
 	{ Type = "TECH_ARTIFICIAL_INTELLIGENCE",     Amount = 10 },
 }
@@ -56,8 +56,8 @@ L.REDUCTION_BUILDINGS = {
 	{ Type = "BUILDING_PENTAGON", Amount = 10, PerCity = false, Cap = 20 },
 	{ Type = "BUILDING_BIG_BEN", Amount = 10, PerCity = false, Cap = 20 },
 	{ Type = "BUILDING_COLOSSEUM", Amount = 10, PerCity = false, Cap = 20 },
-	{ Type = "BUILDING_PRORA_RESORT", Amount = 10, PerCity = false, Cap = 20 },
-	{ Type = "BUILDING_MOTHERLAND_CALLS", Amount = 10, PerCity = false, Cap = 20 },
+	--{ Type = "BUILDING_PRORA_RESORT", Amount = 10, PerCity = false, Cap = 20 },
+	--{ Type = "BUILDING_MOTHERLAND_CALLS", Amount = 10, PerCity = false, Cap = 20 },
 	{ Type = "BUILDING_TOPKAPI", Amount = 10, PerCity = false, Cap = 20 },
 }
 L.MAX_REDUCTION = 100       -- cap on total reduction from all sources
