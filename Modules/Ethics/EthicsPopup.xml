@@ -4,7 +4,7 @@
         <Box Anchor="C,C" Size="976,628" Color="12,18,24,200" />
         <Grid Size="1020,672" Style="Grid9DetailFive140" />
         <Label Anchor="C,T" Offset="0,11" Font="TwCenMT22" String="Ethics" />
-        <Button Anchor="R,T" Offset="18,10" Size="22,22" ID="CloseButton">
+        <Button Anchor="R,T" Offset="18,15" Size="22,22" ID="CloseButton">
             <Label Anchor="C,C" Font="TwCenMT20" String="[COLOR:230:60:50:255]X[ENDCOLOR]" />
         </Button>
 
@@ -46,7 +46,7 @@
                 <Box Anchor="L,T" Offset="3,7" Size="3,3" Color="230,60,50,255" />
                 <Box Anchor="L,T" Offset="1,9" Size="3,3" Color="230,60,50,255" />
             </Box>
-            <Label Anchor="C,T" Offset="0,50" Font="TwCenMT16" ID="Title" />
+            <Label Anchor="C,T" Offset="0,55" Font="TwCenMT16" ID="Title" />
             <Label Anchor="C,T" Offset="0,69" Font="TwCenMT14" ID="Condition" />
             <Label Anchor="C,T" Offset="0,84" Font="TwCenMT14" ID="Condition2" />
             <Label Anchor="C,T" Offset="0,101" Font="TwCenMT14" ID="Effect" />
