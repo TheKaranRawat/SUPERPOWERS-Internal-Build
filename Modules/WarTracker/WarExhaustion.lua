@@ -90,6 +90,7 @@ local TECH_BONUSES = {
 -------------------------------------------------
 local KEY_WARS, KEY_COOLDOWNS, KEY_ENDED, KEY_MODS = "WX_W", "WX_C", "WX_E", "WX_M"
 local KEY_CITIES = "WX_CC"
+local KEY_KILLS = "WX_K"
 local MAX_MAJOR = (GameDefines and GameDefines.MAX_MAJOR_CIVS) or 22
 
 -- g_Wars      = array of { a = attackerTeam, d = defenderTeam, x = exhaustion (tenths), lt = last tick turn }
@@ -98,6 +99,8 @@ local MAX_MAJOR = (GameDefines and GameDefines.MAX_MAJOR_CIVS) or 22
 local g_Wars, g_Cooldowns, g_Ended = {}, {}, {}
 -- g_CityCds   = array of { a = cityX, d = cityY, untilTurn = first turn a capture counts again }
 local g_CityCds = {}
+-- g_Kills     = array of { a = killerPlayer, d = victimPlayer, n = units killed } the UI reads
+local g_Kills = {}
 local g_Written = {}          -- last string written per key (skips redundant writes)
 local g_Mods = nil            -- resolved MODIFIERS (built on first use)
 local g_CleanTurn = -1        -- last turn the once-per-turn cleanup ran
@@ -183,8 +186,9 @@ local function Save()
 			[KEY_ENDED]     = SerializeTriples(g_Ended, "turn"),
 			[KEY_MODS]      = SerializeMods(),
 			[KEY_CITIES]    = SerializeTriples(g_CityCds, "untilTurn"),
+			[KEY_KILLS]     = SerializeTriples(g_Kills, "n"),
 		}
-		for _, key in ipairs({ KEY_WARS, KEY_COOLDOWNS, KEY_ENDED, KEY_MODS, KEY_CITIES }) do   -- fixed order
+		for _, key in ipairs({ KEY_WARS, KEY_COOLDOWNS, KEY_ENDED, KEY_MODS, KEY_CITIES, KEY_KILLS }) do   -- fixed order
 			local v = values[key]
 			if v ~= g_Written[key] then
 				local ok2 = pcall(function() db.SetValue(key, v) end)
@@ -237,6 +241,14 @@ local function Load()
 		end
 	end
 	g_Written[KEY_CITIES] = scc
+	g_Kills = {}
+	local sk = ReadKey(db, KEY_KILLS)
+	if sk then
+		for a, d, n in string.gmatch(sk, "(%d+):(%d+):(%d+)") do
+			g_Kills[#g_Kills + 1] = { a = tonumber(a), d = tonumber(d), n = tonumber(n) }
+		end
+	end
+	g_Written[KEY_KILLS] = sk
 	g_Written[KEY_WARS], g_Written[KEY_COOLDOWNS], g_Written[KEY_ENDED] = sw, sc, se
 	Dbg("loaded " .. #g_Wars .. " war(s)")
 	return true
@@ -404,10 +416,44 @@ local function EndWarByExhaustion(a, d, turn)
 end
 
 -------------------------------------------------
+-- Casualty tally (display only)
+-------------------------------------------------
+local function AddKill(killer, victim)
+	for i = 1, #g_Kills do
+		local k = g_Kills[i]
+		if k.a == killer and k.d == victim then k.n = k.n + 1 return end
+	end
+	g_Kills[#g_Kills + 1] = { a = killer, d = victim, n = 1 }
+end
+
+-- Forgets the counts of pairs who are no longer at war, so the next war starts from zero.
+-- team1 / team2 (optional): a pair that has just made peace.
+local function PruneKills(team1, team2)
+	local changed = false
+	for i = #g_Kills, 1, -1 do
+		local a, d = Players[g_Kills[i].a], Players[g_Kills[i].d]
+		local drop = (a == nil or d == nil)
+		if not drop then
+			local ta, td = a:GetTeam(), d:GetTeam()
+			if team1 then
+				drop = (ta == team1 and td == team2) or (ta == team2 and td == team1)
+			else
+				drop = not Teams[ta]:IsAtWar(td)
+			end
+		end
+		if drop then
+			table.remove(g_Kills, i)
+			changed = true
+		end
+	end
+	return changed
+end
+
+-------------------------------------------------
 -- Once-per-turn housekeeping (idempotent, depends only on game state)
 -------------------------------------------------
 local function Cleanup(turn)
-	local dirty = false
+	local dirty = PruneKills()
 	if #g_Wars > 0 then
 		local alive = MajorTeamSet()
 		for i = #g_Wars, 1, -1 do
@@ -462,6 +508,7 @@ local function UntrackPair(team1, team2)
 			changed = true
 		end
 	end
+	if PruneKills(team1, team2) then changed = true end
 	if changed then Save() end
 end
 
@@ -687,20 +734,24 @@ local g_Counted = {}
 -- GameEvents.UnitPrekill(owner, unitID, unitType, x, y, isDelay, byPlayer)
 local function OnUnitPrekill(iOwner, iUnit, iUnitType, iX, iY, bDelay, iByPlayer)
 	EnsureLoaded()
-	if #g_Wars == 0 then return end
 	-- disbands, upgrades, used-up great people etc. have no killer
 	if type(iByPlayer) ~= "number" or iByPlayer < 0 or iByPlayer == iOwner then return end
 	local owner, killer = Players[iOwner], Players[iByPlayer]
 	if owner == nil or killer == nil then return end
 
-	if not CFG.COUNT_CIVILIAN_LOSSES then
-		local info = GameInfo.Units[iUnitType]
-		if info == nil or (info.Combat <= 0 and info.RangedCombat <= 0) then return end
-	end
+	local info = GameInfo.Units[iUnitType]
+	local military = info ~= nil and (info.Combat > 0 or info.RangedCombat > 0)
+	if not military and not CFG.COUNT_CIVILIAN_LOSSES then return end
 
 	local key = iOwner .. ":" .. iUnit
 	if g_Counted[key] == Game.GetGameTurn() then return end
 	g_Counted[key] = Game.GetGameTurn()
+
+	-- the casualty display counts military units in every war, whoever declared it
+	if military and Teams[owner:GetTeam()]:IsAtWar(killer:GetTeam()) then
+		AddKill(iByPlayer, iOwner)
+		Save()
+	end
 
 	ReduceWar(owner:GetTeam(), killer:GetTeam(), "ATTACKER_UNIT_LOST", "DEFENDER_UNIT_LOST", "unit lost")
 end
