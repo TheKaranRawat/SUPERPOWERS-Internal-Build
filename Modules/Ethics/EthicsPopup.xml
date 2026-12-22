@@ -1,0 +1,66 @@
+<Context ColorSet="Beige_Black_Alpha" FontStyle="Shadow" Font="TwCenMT18">
+    <Box Anchor="C,C" Size="1020,672" Color="0,0,0,0" ID="Window" ConsumeMouseButton="1">
+        <!-- background is inset so it stays inside the frame's rounded corners -->
+        <Box Anchor="C,C" Size="976,628" Color="12,18,24,200" />
+        <Grid Size="1020,672" Style="Grid9DetailFive140" />
+        <Label Anchor="C,T" Offset="0,11" Font="TwCenMT22" String="Ethics" />
+        <Button Anchor="R,T" Offset="18,10" Size="22,22" ID="CloseButton">
+            <Label Anchor="C,C" Font="TwCenMT20" String="[COLOR:230:60:50:255]X[ENDCOLOR]" />
+        </Button>
+
+        <CheckBox Anchor="L,T" Offset="114,9" Font="TwCenMT16" ID="InactiveCheck" String="Hide inactive" />
+        <Label Anchor="C,C" Font="TwCenMT18" ID="EmptyText" String="No active ethics yet" Hidden="1" />
+
+        <Stack Anchor="C,T" Offset="0,58" StackGrowth="Bottom" Padding="6" ID="CategoryStack" />
+    </Box>
+
+    <Instance Name="CategoryRow">
+        <Box Size="984,136" Color="0,0,0,0" ID="Root">
+            <Label Anchor="L,C" Offset="4,0" Font="TwCenMT20" ID="Header" />
+            <Stack Anchor="L,T" Offset="88,0" StackGrowth="Right" Padding="4" ID="Cards" />
+        </Box>
+    </Instance>
+
+    <Instance Name="EthicCard">
+        <Box Size="146,136" Color="0,0,0,0" ID="Root">
+            <Box Size="146,136" Color="28,34,44,255" ID="Fill" />
+            <Grid Size="146,136" Style="Grid9FrameTurns" />
+            <Image Anchor="C,T" Offset="0,-18" Size="80,80" ID="Icon" />
+            <Box Anchor="C,T" Offset="40,12" Size="15,15" Color="0,0,0,0" ID="Tick" Hidden="1">
+                <Box Anchor="L,T" Offset="0,6" Size="3,3" Color="70,210,80,255" />
+                <Box Anchor="L,T" Offset="2,8" Size="3,3" Color="70,210,80,255" />
+                <Box Anchor="L,T" Offset="4,10" Size="3,3" Color="70,210,80,255" />
+                <Box Anchor="L,T" Offset="6,8" Size="3,3" Color="70,210,80,255" />
+                <Box Anchor="L,T" Offset="8,6" Size="3,3" Color="70,210,80,255" />
+                <Box Anchor="L,T" Offset="10,4" Size="3,3" Color="70,210,80,255" />
+                <Box Anchor="L,T" Offset="12,2" Size="3,3" Color="70,210,80,255" />
+            </Box>
+            <Box Anchor="C,T" Offset="40,12" Size="15,15" Color="0,0,0,0" ID="Cross" Hidden="1">
+                <Box Anchor="L,T" Offset="1,1" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="3,3" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="5,5" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="7,7" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="9,9" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="9,1" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="7,3" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="3,7" Size="3,3" Color="230,60,50,255" />
+                <Box Anchor="L,T" Offset="1,9" Size="3,3" Color="230,60,50,255" />
+            </Box>
+            <Label Anchor="C,T" Offset="0,50" Font="TwCenMT16" ID="Title" />
+            <Label Anchor="C,T" Offset="0,69" Font="TwCenMT14" ID="Condition" />
+            <Label Anchor="C,T" Offset="0,84" Font="TwCenMT14" ID="Condition2" />
+            <Label Anchor="C,T" Offset="0,101" Font="TwCenMT14" ID="Effect" />
+            <Label Anchor="C,T" Offset="0,117" Font="TwCenMT14" ID="Effect2" />
+        </Box>
+    </Instance>
+
+    <Instance Name="DiploCornerButton">
+        <Button ID="Button" ConsumeMouseOver="1" Anchor="R,T" Size="45,45">
+            <Image ID="ArtNormal" Size="45,45" Texture="DC45_Greatworks.dds" />
+            <Image ID="ArtActive" Size="45,45" Texture="DC45_Greatworks.dds" Hidden="1" />
+            <ShowOnMouseOver>
+                <Image ID="ArtHover" Size="45,45" Texture="DC45_Greatworks.dds" />
+            </ShowOnMouseOver>
+        </Button>
+    </Instance>
+</Context>
