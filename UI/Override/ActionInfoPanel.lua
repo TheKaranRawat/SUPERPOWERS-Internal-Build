@@ -1638,7 +1638,7 @@ for playerID = 0, GameDefines.MAX_CIV_PLAYERS-1 do
 end
 
 local function OnChatToggle( isChatOpen )
-	g_civPanelOffsetY = g_diploButtonsHeight + (isChatOpen and g_chatPanelHeight or 0)
+	g_civPanelOffsetY = g_diploButtonsHeight
 	g_maxTotalStackHeight = g_screenHeight - Controls.OuterStack:GetOffsetY() - g_civPanelOffsetY
 	if not g_leaderMode then
 		Controls.CivPanelContainer:SetOffsetY( g_civPanelOffsetY )
