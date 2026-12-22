@@ -124,7 +124,7 @@ PopupLayouts[ButtonPopupTypes.BUTTONPOPUP_CITY_CAPTURED] = function(popupInfo)
 	end
 
 	-- CITY SCREEN CLOSED - Don't look, Marc
-	local CityScreenClosed = function()
+	local function CityScreenClosed()
 		UIManager:DequeuePopup(Controls.EmptyPopup);
 		Events.SerialEventExitCityScreen.Remove(CityScreenClosed);
 	end
