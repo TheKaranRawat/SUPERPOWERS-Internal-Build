@@ -2898,6 +2898,8 @@
 
     <File md5="32E803F851A539363A669F564BE00D44" import="1">Modules/UITurnPing/TurnPing_UI.lua</File>
     <File md5="189A21A497763BF9B519D1DAA93A9455" import="1">Modules/UITurnPing/UnitSelectSound.lua</File>
+
+    <File md5="59D464BFB6FBF0AC3CD7453765E0326C" import="0">Modules/AutoSpy/AutoSpy.lua</File>
   
   </Files>
   <Actions>
@@ -3299,17 +3301,11 @@
       <Name>UIBudget</Name>
       <Description>UI Budget</Description>
     </EntryPoint>
-    <!--
+
     <EntryPoint type="InGameUIAddin" file="Modules/AutoSpy/AutoSpy.lua">
       <Name>AutoSpy</Name>
       <Description>Auto Spy</Description>
     </EntryPoint>   
-
-    <EntryPoint type="InGameUIAddin" file="UI/Override/AnnexCity_Gameplay.lua">
-      <Name>AnnexCity_Gameplay</Name>
-      <Description>AnnexCity Gameplay</Description>
-    </EntryPoint>
-    -->
 
     <EntryPoint type="InGameUIAddin" file="Modules/CrisisCorruption/CorruptionCore.lua">
       <Name>Corruption</Name>
