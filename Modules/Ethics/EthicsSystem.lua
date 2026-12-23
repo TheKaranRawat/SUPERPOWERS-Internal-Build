@@ -3,13 +3,14 @@
 -- Every gameplay effect is a database building or promotion (see EthicsData.sql).
 
 local EthicsConfig = {
-    EVAL_INTERVAL = 10, -- check conditions every N turns
+    -- CONFIGURABLE: conditions are checked on every turn divisible by this number
+    -- (1 = every turn). In multiplayer every player needs the same value.
+    EVAL_INTERVAL = 5,
     CATEGORIES = { "DIPLOMATIC", "WARFARE", "SCIENCE", "CULTURAL", "NEGATIVE" },
 };
 
 -- nil if the SQL failed to load; every use is guarded
 local function ID(name) return GameInfoTypes and GameInfoTypes[name] or nil; end
-local DOMAIN_SEA      = ID("DOMAIN_SEA") or 0;
 
 local MAX_MAJOR_CIVS = GameDefines and GameDefines.MAX_MAJOR_CIVS or 22;
 local MAX_CIV_PLAYERS = GameDefines and GameDefines.MAX_CIV_PLAYERS or 63;
@@ -19,159 +20,162 @@ local MAX_CIV_PLAYERS = GameDefines and GameDefines.MAX_CIV_PLAYERS or 63;
 --        (tables: Buildings, Technologies, UnitPromotions, Units)
 --   { atlas = "MY_ATLAS", index = 0 }                   your own atlas (needs 80px; 64px is the fallback)
 local EthicsIcons = {
-    ENVOY_3        = { table = "Technologies", type = "TECH_GLOBALIZATION" },
-    FRIENDS_2      = { table = "Technologies", type = "TECH_PHILOSOPHY" },
-    RESEARCH_PACT  = { table = "Technologies", type = "TECH_EDUCATION" },
-    TRADE_4        = { table = "Technologies", type = "TECH_CURRENCY" },
-    ARMY_15        = { table = "Technologies", type = "TECH_BRONZE_WORKING" },
-    ADMIRALTY      = { table = "Technologies", type = "TECH_SAILING" },
-    STORMERS       = { table = "Technologies", type = "TECH_MATHEMATICS" },
-    RESEARCH_ERA   = { table = "Technologies", type = "TECH_PRINTING_PRESS" },
-    TECHS_20       = { table = "Technologies", type = "TECH_POTTERY" },
-    TECHS_45       = { table = "Technologies", type = "TECH_PHYSICS" },
-    INDUSTRY       = { table = "Technologies", type = "TECH_INDUSTRIALIZATION" },
-    ENGINEERS      = { table = "Technologies", type = "TECH_ENGINEERING" },
-    CULTURE_LEGACY = { table = "Technologies", type = "TECH_ACOUSTICS" },
-    GREAT_WORKS_8  = { table = "Technologies", type = "TECH_ARCHAEOLOGY" },
-    TOURISM_50     = { table = "Technologies", type = "TECH_RAILROAD" },
-    INFLUENCE_2    = { table = "Technologies", type = "TECH_RADIO" },
-    PROPHETS       = { table = "Technologies", type = "TECH_THEOLOGY" },
-    WONDERS_5      = { table = "Technologies", type = "TECH_ARCHITECTURE" },
-    CONQUEST_10    = { table = "Technologies", type = "TECH_STEEL" },
-    OVERREACH      = { table = "Technologies", type = "TECH_CIVIL_SERVICE" },
-    UNREST         = { table = "Technologies", type = "TECH_GUNPOWDER" },
-    PUPPETS        = { table = "Technologies", type = "TECH_IRON_WORKING" },
-    PARIAH         = { table = "Technologies", type = "TECH_WRITING" },
+    ALLIES         = { table = "Technologies", type = "TECH_GLOBALIZATION" },
+    FRIENDS        = { table = "Technologies", type = "TECH_CURRENCY" },
+    BORDERS        = { table = "Buildings", type = "BUILDING_GRANARY" },
+    UNDERDOG       = { table = "Units", type = "UNIT_SWORDSMAN" },
+    LEAN           = { table = "Technologies", type = "TECH_BRONZE_WORKING" },
+    SUPERPOWER     = { table = "Buildings", type = "BUILDING_BRANDENBURG_GATE" },
+    MOST_SCIENCE   = { table = "Technologies", type = "TECH_PHYSICS" },
+    MOST_CULTURE   = { table = "Technologies", type = "TECH_ARCHAEOLOGY" },
+    MOST_GOLD      = { table = "Technologies", type = "TECH_RAILROAD" },
+    MOST_FAITH     = { table = "Buildings", type = "BUILDING_HAGIA_SOPHIA" },
+    MOST_HAPPY     = { table = "Technologies", type = "TECH_ACOUSTICS" },
+    MOST_TECHS     = { table = "Buildings", type = "BUILDING_STATUE_OF_LIBERTY" },
+    LUXURIES       = { table = "Technologies", type = "TECH_POTTERY" },
+    WONDERS        = { table = "Buildings", type = "BUILDING_PYRAMID" },
+    RADIANCE       = { table = "Technologies", type = "TECH_RADIO" },
+    LONG_PEACE     = { table = "Technologies", type = "TECH_EDUCATION" },
+    NO_CONQUEST    = { table = "Buildings", type = "BUILDING_HANGING_GARDEN" },
+    NUKES          = { table = "Units", type = "UNIT_ATOMIC_BOMB" },
+    CONQUEROR      = { table = "Technologies", type = "TECH_STEEL" },
+    PARIAH         = { table = "Technologies", type = "TECH_SAILING" },
     WARMONGER      = { table = "Technologies", type = "TECH_MILITARY_SCIENCE" },
+    UNFRIENDLY     = { table = "Buildings", type = "BUILDING_BIG_BEN" },
+    BACKWATER      = { table = "Technologies", type = "TECH_WRITING" },
+    DEFENCELESS    = { table = "Technologies", type = "TECH_IRON_WORKING" },
 };
 
 -- Ordered array (never use pairs() in simulation logic).
--- metric(f) reads the facts table; returning nil means "unknown, keep current status".
+-- fact names a value in the facts table; nil means "unknown, keep current status".
+-- An ethic is active when that value is >= target.
 local EthicsDefs = {
     -- DIPLOMATIC
-    { id = "ENVOY_3", category = "DIPLOMATIC", title = "Concert of Nations",
+    { id = "ALLIES", category = "DIPLOMATIC", title = "Grand Assembly",
       conditionText = "City-State allies[NEWLINE]{p}/8",
-      effectText = "+2 [ICON_DIPLOMAT] Delegates[NEWLINE]+3 [ICON_CULTURE] Culture/city",
-      target = 8, metric = function(f) return f.allies end,
-      building = ID("BUILDING_ETHIC_ALLIANCE_CULTURE"),
-      capitalBuilding = ID("BUILDING_ETHIC_ENVOY_VOTES") },
-    { id = "FRIENDS_2", category = "DIPLOMATIC", title = "Bonds of Amity",
-      conditionText = "Declarations of[NEWLINE]Friendship: {p}/3",
-      effectText = "+3 [ICON_HAPPINESS_1] Happiness",
-      target = 3, metric = function(f) return f.friends end,
-      capitalBuilding = ID("BUILDING_ETHIC_FRIENDS_2") },
-    { id = "RESEARCH_PACT", category = "SCIENCE", title = "Shared Inquiry",
-      conditionText = "Research Agreements[NEWLINE]{p}/3",
-      effectText = "+10% [ICON_RESEARCH] Science/city",
-      target = 3, metric = function(f) return f.researchPacts end,
-      building = ID("BUILDING_ETHIC_RESEARCH_PACT") },
-    { id = "TRADE_4", category = "DIPLOMATIC", title = "Merchant Diplomacy",
-      conditionText = "Trade routes[NEWLINE]{p}/14",
-      effectText = "+2 Trade Routes",
-      target = 14, metric = function(f) return f.tradeRoutes end,
-      capitalBuilding = ID("BUILDING_ETHIC_TRADE_4") },
-    -- WARFARE
-    { id = "ARMY_15", category = "WARFARE", title = "Arsenal State",
-      conditionText = "Military units[NEWLINE]{p}/80",
-      effectText = "-25% unit[NEWLINE]maintenance",
-      target = 80, metric = function(f) return f.units end },
-    { id = "ADMIRALTY", category = "WARFARE", title = "Admiralty",
-      conditionText = "Naval units[NEWLINE]{p}/40",
-      effectText = "-25% naval[NEWLINE]maintenance",
-      target = 40, metric = function(f) return f.navy end },
-    { id = "STORMERS", category = "WARFARE", title = "Wall Breakers",
-      conditionText = "Cities conquered[NEWLINE]{p}/10",
-      effectText = "+10% [ICON_STRENGTH] Combat Strength",
-      target = 10, metric = function(f) return f.conquered end,
-      promotion = ID("PROMOTION_ETHIC_WAR_FERVOR") },
-    -- SCIENCE
-    { id = "RESEARCH_ERA", category = "SCIENCE", title = "Republic of Letters",
-      conditionText = "Artist specialists[NEWLINE]{p}/60",
-      effectText = "+10% [ICON_CULTURE] Culture/city",
-      target = 60, metric = function(f) return f.artists end,
-      building = ID("BUILDING_ETHIC_SCHOLAR_SCIENCE") },
-    { id = "TECHS_20", category = "SCIENCE", title = "Curious Minds",
-      conditionText = "Writer specialists[NEWLINE]{p}/60",
-      effectText = "+10% [ICON_CULTURE] Culture/city",
-      target = 60, metric = function(f) return f.writers end,
-      building = ID("BUILDING_ETHIC_TECHS_20") },
-    { id = "TECHS_45", category = "SCIENCE", title = "Scientific Method",
-      conditionText = "Scientist specialists[NEWLINE]{p}/60",
-      effectText = "+10% [ICON_RESEARCH] Science/city",
-      target = 60, metric = function(f) return f.scientists end,
-      building = ID("BUILDING_ETHIC_TECHS_45") },
-    { id = "INDUSTRY", category = "SCIENCE", title = "Spirit of Industry",
-      conditionText = "Engineer specialists[NEWLINE]{p}/60",
-      effectText = "+10% [ICON_PRODUCTION] Production[NEWLINE]per city",
-      target = 60, metric = function(f) return f.engineers end,
-      building = ID("BUILDING_ETHIC_INDUSTRY") },
-    { id = "ENGINEERS", category = "SCIENCE", title = "Corps of Engineers",
-      conditionText = "Cities[NEWLINE]{p}/20",
+      effectText = "+1 [ICON_DIPLOMAT] Delegate[NEWLINE]+5 [ICON_CULTURE] Culture/city",
+      target = 8, fact = "allies",
+      building = ID("BUILDING_ETHIC_ALLIES"),
+      capitalBuilding = ID("BUILDING_ETHIC_ALLIES_VOTES") },
+    { id = "FRIENDS", category = "DIPLOMATIC", title = "Merchant Friends",
+      conditionText = "Friendships[NEWLINE]{p}/4",
+      effectText = "+15% [ICON_GOLD] trade[NEWLINE]route Gold",
+      target = 4, fact = "friends",
+      tradeGoldPercent = 15 },
+    { id = "BORDERS", category = "DIPLOMATIC", title = "Open Harvest",
+      conditionText = "Open borders[NEWLINE]{p}/4",
       effectText = "+10% [ICON_FOOD] Food/city",
-      target = 20, metric = function(f) return f.cities end,
-      building = ID("BUILDING_ETHIC_ENGINEERS") },
+      target = 4, fact = "openBorders",
+      building = ID("BUILDING_ETHIC_BORDERS") },
+    -- WARFARE
+    { id = "UNDERDOG", category = "WARFARE", title = "Giant Slayers",
+      conditionText = "Stronger enemy[NEWLINE]{p}/1",
+      effectText = "+5% [ICON_STRENGTH] Combat[NEWLINE]Strength",
+      target = 1, fact = "underdog",
+      promotion = ID("PROMOTION_ETHIC_WAR_FERVOR") },
+    { id = "LEAN", category = "WARFARE", title = "Citizen Militia",
+      conditionText = "Under 10 soldiers[NEWLINE]{p}/1",
+      effectText = "+5% [ICON_PRODUCTION] Production[NEWLINE]per city",
+      target = 1, fact = "smallArmy",
+      building = ID("BUILDING_ETHIC_LEAN") },
+    { id = "SUPERPOWER", category = "WARFARE", title = "Victory Parade",
+      conditionText = "Strongest military[NEWLINE]{p}/1",
+      effectText = "-10% [ICON_GOLD] unit[NEWLINE]maintenance",
+      target = 1, fact = "leadMight",
+      maintenancePercent = 10 },
+    -- SCIENCE
+    { id = "MOST_SCIENCE", category = "SCIENCE", title = "Applied Science",
+      conditionText = "Most Science[NEWLINE]{p}/1",
+      effectText = "+5% [ICON_PRODUCTION] Production[NEWLINE]per city",
+      target = 1, fact = "leadScience",
+      building = ID("BUILDING_ETHIC_MOST_SCIENCE") },
+    { id = "MOST_CULTURE", category = "SCIENCE", title = "Culture Merchants",
+      conditionText = "Most Culture[NEWLINE]{p}/1",
+      effectText = "+5% [ICON_GOLD] Gold/city",
+      target = 1, fact = "leadCulture",
+      building = ID("BUILDING_ETHIC_MOST_CULTURE") },
+    { id = "MOST_GOLD", category = "SCIENCE", title = "World Market",
+      conditionText = "Trade with all civs[NEWLINE]{p}/1",
+      effectText = "+1 [ICON_INTERNATIONAL_TRADE] Trade Route",
+      target = 1, fact = "tradeAll",
+      capitalBuilding = ID("BUILDING_ETHIC_MOST_GOLD") },
+    { id = "MOST_FAITH", category = "SCIENCE", title = "Holy Mandate",
+      conditionText = "Most Faith[NEWLINE]{p}/1",
+      effectText = "+1 [ICON_DIPLOMAT] Delegate",
+      target = 1, fact = "leadFaith",
+      capitalBuilding = ID("BUILDING_ETHIC_MOST_FAITH") },
+    { id = "MOST_HAPPY", category = "SCIENCE", title = "Joyful Arts",
+      conditionText = "Highest Happiness[NEWLINE]{p}/1",
+      effectText = "+5% [ICON_CULTURE] Culture/city",
+      target = 1, fact = "leadHappiness",
+      building = ID("BUILDING_ETHIC_MOST_HAPPY") },
+    { id = "MOST_TECHS", category = "SCIENCE", title = "Great Liberator",
+      conditionText = "Cities liberated[NEWLINE]{p}/8",
+      effectText = "+2 [ICON_INTERNATIONAL_TRADE] Trade Routes",
+      target = 8, fact = "liberated",
+      capitalBuilding = ID("BUILDING_ETHIC_MOST_TECHS") },
     -- CULTURAL
-    { id = "CULTURE_LEGACY", category = "CULTURAL", title = "Patronage of Arts",
-      conditionText = "World Wonders[NEWLINE]{p}/40",
-      effectText = "+10% [ICON_CULTURE] Culture/city",
-      target = 40, metric = function(f) return f.wonders end,
-      building = ID("BUILDING_ETHIC_CULTURE_LEGACY") },
-    { id = "GREAT_WORKS_8", category = "CULTURAL", title = "Living Museum",
-      conditionText = "Great Works[NEWLINE]{p}/20",
-      effectText = "+10% [ICON_CULTURE] Culture/city",
-      target = 20, metric = function(f) return f.greatWorks end,
-      building = ID("BUILDING_ETHIC_GREAT_WORKS_8") },
-    { id = "TOURISM_50", category = "CULTURAL", title = "Grand Tour",
-      conditionText = "Tourism per turn[NEWLINE]{p}/50",
-      effectText = "+20% [ICON_GOLDEN_AGE] Golden[NEWLINE]Age length",
-      target = 50, metric = function(f) return f.tourism end,
-      capitalBuilding = ID("BUILDING_ETHIC_TOURISM_50") },
-    { id = "INFLUENCE_2", category = "CULTURAL", title = "Cultural Radiance",
+    { id = "LUXURIES", category = "CULTURAL", title = "Land of Plenty",
+      conditionText = "Most luxuries[NEWLINE]{p}/1",
+      effectText = "+4 [ICON_HAPPINESS_1] Happiness[NEWLINE]per city",
+      target = 1, fact = "leadLuxuries",
+      building = ID("BUILDING_ETHIC_LUXURIES") },
+    { id = "WONDERS", category = "CULTURAL", title = "Marvel Markets",
+      conditionText = "Most World Wonders[NEWLINE]{p}/1",
+      effectText = "+10% [ICON_GOLD] Gold/city",
+      target = 1, fact = "leadWonders",
+      building = ID("BUILDING_ETHIC_WONDERS") },
+    { id = "RADIANCE", category = "CULTURAL", title = "Beloved Culture",
       conditionText = "Civs you influence[NEWLINE]{p}/2",
-      effectText = "+10 [ICON_HAPPINESS_1] Happiness[NEWLINE]per city",
-      target = 2, metric = function(f) return f.influential end,
-      building = ID("BUILDING_ETHIC_INFLUENCE_2") },
-    { id = "PROPHETS", category = "CULTURAL", title = "Keepers of the Word",
-      conditionText = "Found a religion[NEWLINE]{p}/1",
-      effectText = "+2 [ICON_PEACE] Faith per city",
-      target = 1, metric = function(f) return f.religion end,
-      building = ID("BUILDING_ETHIC_PROPHETS") },
-    { id = "WONDERS_5", category = "CULTURAL", title = "Age of Marvels",
-      conditionText = "World Wonders[NEWLINE]{p}/5",
-      effectText = "+10% [ICON_GREAT_PEOPLE] Great[NEWLINE]People rate",
-      target = 5, metric = function(f) return f.wonders end,
-      capitalBuilding = ID("BUILDING_ETHIC_WONDERS_5") },
+      effectText = "+4 [ICON_HAPPINESS_1] Happiness[NEWLINE]per city",
+      target = 2, fact = "influential",
+      building = ID("BUILDING_ETHIC_RADIANCE") },
+    { id = "LONG_PEACE", category = "CULTURAL", title = "Scholars' Peace",
+      conditionText = "Turns at peace[NEWLINE]{p}/80",
+      effectText = "+10% [ICON_RESEARCH] Science/city",
+      target = 80, fact = "peaceTurns",
+      building = ID("BUILDING_ETHIC_LONG_PEACE") },
+    { id = "NO_CONQUEST", category = "CULTURAL", title = "Peaceful Growth",
+      conditionText = "No cities conquered[NEWLINE]{p}/1",
+      effectText = "+5% [ICON_FOOD] Food/city",
+      target = 1, fact = "noConquest",
+      building = ID("BUILDING_ETHIC_NO_CONQUEST") },
+    { id = "NUKES", category = "CULTURAL", title = "Atomic Diplomacy",
+      conditionText = "Most nuclear arms[NEWLINE]{p}/1",
+      effectText = "+5 [ICON_INFLUENCE] City-State[NEWLINE]Influence per turn",
+      target = 1, fact = "leadNukes",
+      influencePerTurn = 5 },
     -- NEGATIVE
-    { id = "CONQUEST_10", category = "NEGATIVE", title = "Bloodied Crown",
-      conditionText = "Cities conquered[NEWLINE]{p}/10",
-      effectText = "-10 [ICON_HAPPINESS_4] Happiness",
-      target = 10, metric = function(f) return f.conquered end,
-      capitalBuilding = ID("BUILDING_ETHIC_CONQUEST_UNHAPPY") },
-    { id = "OVERREACH", category = "NEGATIVE", title = "Imperial Overreach",
-      conditionText = "Cities[NEWLINE]{p}/15",
-      effectText = "+5% Social Policy[NEWLINE]cost",
-      target = 15, metric = function(f) return f.cities end,
-      capitalBuilding = ID("BUILDING_ETHIC_OVERREACH") },
-    { id = "UNREST", category = "NEGATIVE", title = "Civil Unrest",
-      conditionText = "Unhappiness deficit[NEWLINE]{p}/1",
-      effectText = "-10% [ICON_PRODUCTION] Production[NEWLINE]per city",
-      target = 1, metric = function(f) return (f.happiness and math.max(0, -f.happiness)) end,
-      building = ID("BUILDING_ETHIC_UNREST") },
-    { id = "PUPPETS", category = "NEGATIVE", title = "Restless Subjects",
-      conditionText = "Puppet cities[NEWLINE]{p}/4",
-      effectText = "-4 [ICON_HAPPINESS_4] Happiness",
-      target = 4, metric = function(f) return f.puppets end,
-      capitalBuilding = ID("BUILDING_ETHIC_PUPPETS") },
-    { id = "PARIAH", category = "NEGATIVE", title = "Pariah State",
+    { id = "CONQUEROR", category = "NEGATIVE", title = "Resentful Conquests",
+      conditionText = "Cities annexed[NEWLINE]{p}/8",
+      effectText = "-4 [ICON_HAPPINESS_4] Happiness[NEWLINE]per city",
+      target = 8, fact = "annexed",
+      building = ID("BUILDING_ETHIC_CONQUEROR") },
+    { id = "PARIAH", category = "NEGATIVE", title = "Trade Sanctions",
       conditionText = "Civs denouncing you[NEWLINE]{p}/2",
-      effectText = "-8% [ICON_GOLD] Gold per city",
-      target = 2, metric = function(f) return f.denouncedBy end,
+      effectText = "-10% [ICON_GOLD] Gold/city",
+      target = 2, fact = "denouncedBy",
       building = ID("BUILDING_ETHIC_PARIAH") },
-    { id = "WARMONGER", category = "NEGATIVE", title = "War on All Sides",
-      conditionText = "Major civs at war[NEWLINE]with you: {p}/3",
-      effectText = "-1 [ICON_FOOD] Food per city",
-      target = 3, metric = function(f) return f.wars end,
+    { id = "WARMONGER", category = "NEGATIVE", title = "War Famine",
+      conditionText = "Major civ wars[NEWLINE]{p}/3",
+      effectText = "-15% [ICON_FOOD] Food/city",
+      target = 3, fact = "wars",
       building = ID("BUILDING_ETHIC_WARMONGER") },
+    { id = "UNFRIENDLY", category = "NEGATIVE", title = "Diplomatic Deadlock",
+      conditionText = "Unfriendly civs[NEWLINE]{p}/4",
+      effectText = "+10% [ICON_CULTURE] Social[NEWLINE]Policy cost",
+      target = 4, fact = "unfriendly",
+      capitalBuilding = ID("BUILDING_ETHIC_UNFRIENDLY") },
+    { id = "BACKWATER", category = "NEGATIVE", title = "Cultural Backwater",
+      conditionText = "Fewest technologies[NEWLINE]{p}/1",
+      effectText = "-10% [ICON_CULTURE] Culture/city",
+      target = 1, fact = "lastTechs",
+      building = ID("BUILDING_ETHIC_BACKWATER") },
+    { id = "DEFENCELESS", category = "NEGATIVE", title = "Complacent Victors",
+      conditionText = "War, weaker enemy[NEWLINE]{p}/1",
+      effectText = "-10% [ICON_STRENGTH] Combat[NEWLINE]Strength",
+      target = 1, fact = "bully",
+      promotion = ID("PROMOTION_ETHIC_COMPLACENT") },
 };
 
 -- Flat effect lists, built once, so syncing does not walk every definition field
@@ -207,6 +211,7 @@ local function DefaultState()
         peaceTurns = 0,
         warTurns = 0,
         conqueredCities = 0,
+        liberatedCities = 0,
         lastEvalTurn = -1,
         active = {},
     };
@@ -221,11 +226,12 @@ local function SerializeState(state)
         activeParts[i] = id .. "=" .. (state.active[id] and "1" or "0");
     end
     return string.format(
-        "%d|%d|%d|%d|%s",
+        "%d|%d|%d|%d|%d|%s",
         state.peaceTurns or 0,
         state.warTurns or 0,
         state.conqueredCities or 0,
         state.lastEvalTurn or -1,
+        state.liberatedCities or 0,
         table.concat(activeParts, ",")
     );
 end
@@ -235,14 +241,15 @@ local function DeserializeState(raw)
     if type(raw) ~= "string" or raw == "" then
         return state;
     end
-    local peace, war, conquered, lastEval, rest = string.match(
-        raw, "^(%-?%d+)|(%-?%d+)|(%-?%d+)|(%-?%d+)|(.*)$"
+    local peace, war, conquered, lastEval, liberated, rest = string.match(
+        raw, "^(%-?%d+)|(%-?%d+)|(%-?%d+)|(%-?%d+)|(%-?%d+)|(.*)$"
     );
     if peace then
         state.peaceTurns = tonumber(peace) or 0;
         state.warTurns = tonumber(war) or 0;
         state.conqueredCities = tonumber(conquered) or 0;
         state.lastEvalTurn = tonumber(lastEval) or -1;
+        state.liberatedCities = tonumber(liberated) or 0;
         if rest and rest ~= "" then
             for id, val in string.gmatch(rest, "([^,=]+)=([01])") do
                 state.active[id] = (val == "1");
@@ -264,10 +271,6 @@ local function SplitScriptData(raw)
         if c then
             return string.sub(raw, 1, a - 1), string.sub(raw, b + 1, c - 1), string.sub(raw, d + 1);
         end
-    end
-    -- data written by the previous version of this script (untagged)
-    if string.find(raw, "^%-?%d+|%-?%d+|%-?%d+|%-?%d+|[%u%d_=,]*$") then
-        return "", raw, "";
     end
     return raw, "", "";
 end
@@ -297,105 +300,159 @@ local function IsPlayerAtWar(iPlayer, pPlayer)
 end
 
 ----------------------------------------------------------------------------
--- Facts: each value is read from synced game state ONCE per evaluation.
--- Collectors are read-only and isolated: if one fails, only the ethics that
--- depend on it freeze; nothing else breaks.
+-- Facts: read from synced game state, read-only, and each collector is isolated:
+-- if one fails, only the ethics that depend on it freeze.
 ----------------------------------------------------------------------------
-local function Flag(b) return b and 1 or 0; end
+
+-- Static database lookups, built once when the script loads
+local LuxuryIDs, NukeClassIDs = {}, {};
+for row in GameInfo.Resources() do
+    if row.ResourceClassType == "RESOURCECLASS_LUXURY" then
+        LuxuryIDs[#LuxuryIDs + 1] = row.ID;
+    end
+end
+do
+    local seen = {};
+    for row in GameInfo.Units() do
+        local classID = ID(row.Class);
+        if (row.NukeDamageLevel or -1) > 0 and classID and not seen[classID] then
+            seen[classID] = true;
+            NukeClassIDs[#NukeClassIDs + 1] = classID;
+        end
+    end
+end
+
+local function CountLuxuries(p)
+    local n = 0;
+    for i = 1, #LuxuryIDs do
+        if p:GetNumResourceAvailable(LuxuryIDs[i], true) > 0 then n = n + 1; end
+    end
+    return n;
+end
+
+local function CountNukes(p)
+    local n = 0;
+    for i = 1, #NukeClassIDs do n = n + p:GetUnitClassCount(NukeClassIDs[i]); end
+    return n;
+end
+
+local function Techs(p) return Teams[p:GetTeam()]:GetTeamTechs():GetNumTechsKnown(); end
+local function Might(p) return p:GetMilitaryMight(); end
+
+-- Living major civs other than this player and its teammates, in fixed order
+local function Rivals(pPlayer)
+    local list, iTeam = {}, pPlayer:GetTeam();
+    for i = 0, MAX_MAJOR_CIVS - 1 do
+        local p = Players[i];
+        if p and p:IsAlive() and p:GetTeam() ~= iTeam then list[#list + 1] = p; end
+    end
+    return list;
+end
+
+-- 1 only if strictly ahead of every rival (sign = -1: strictly behind). Ties give 0.
+local function Ranks(pPlayer, rivals, read, sign)
+    if #rivals == 0 then return 0; end
+    local mine = read(pPlayer) * sign;
+    for i = 1, #rivals do
+        if read(rivals[i]) * sign >= mine then return 0; end
+    end
+    return 1;
+end
+
+local function Leader(fact, read)
+    return { fact, function(f, p) f[fact] = Ranks(p, f.rivals, read, 1); end };
+end
+
+local function Last(fact, read)
+    return { fact, function(f, p) f[fact] = Ranks(p, f.rivals, read, -1); end };
+end
 
 local FactCollectors = {
-    { "state", function(f, iPlayer, pPlayer, state)
-        f.peaceTurns, f.warTurns, f.conquered = state.peaceTurns, state.warTurns, state.conqueredCities;
+    { "state", function(f, p, state)
+        f.peaceTurns, f.conquered, f.liberated = state.peaceTurns, state.conqueredCities, state.liberatedCities;
+        f.noConquest = state.conqueredCities == 0 and 1 or 0;
     end },
-    { "cities", function(f, iPlayer, pPlayer)
-        local cities, population, maxPop, puppets, works = 0, 0, 0, 0, 0;
-        for pCity in pPlayer:Cities() do
-            local size = pCity:GetPopulation();
-            cities, population = cities + 1, population + size;
-            if size > maxPop then maxPop = size; end
-            if pCity:IsPuppet() then puppets = puppets + 1; end
-            works = works + pCity:GetNumGreatWorks();
+    { "annexed", function(f, p)
+        -- conquered cities we currently keep and run ourselves (not puppets, not being razed)
+        local n = 0;
+        for pCity in p:Cities() do
+            if pCity:IsOccupied() and not pCity:IsPuppet() and not pCity:IsRazing() then n = n + 1; end
         end
-        f.cities, f.population, f.maxPop, f.puppets, f.greatWorks = cities, population, maxPop, puppets, works;
+        f.annexed = n;
     end },
-    { "units", function(f, iPlayer, pPlayer)
-        local units, navy = 0, 0;
-        for pUnit in pPlayer:Units() do
-            if pUnit:IsCombatUnit() then
-                units = units + 1;
-                if pUnit:GetDomainType() == DOMAIN_SEA then navy = navy + 1; end
-            end
-        end
-        f.units, f.navy = units, navy;
-    end },
-    { "minors", function(f, iPlayer)
-        local allies, friends = 0, 0;
+    { "minors", function(f, p)
+        local iPlayer, allies = p:GetID(), 0;
         for iMinor = MAX_MAJOR_CIVS, MAX_CIV_PLAYERS - 1 do
             local pMinor = Players[iMinor];
-            if pMinor and pMinor:IsAlive() and pMinor:IsMinorCiv() then
-                if pMinor:GetAlly() == iPlayer then allies = allies + 1; end
-                if pMinor:IsFriends(iPlayer) then friends = friends + 1; end
+            if pMinor and pMinor:IsAlive() and pMinor:IsMinorCiv() and pMinor:GetAlly() == iPlayer then
+                allies = allies + 1;
             end
         end
-        f.allies, f.minorFriends = allies, friends;
+        f.allies = allies;
     end },
-    { "diplomacy", function(f, iPlayer, pPlayer)
-        local iTeam = pPlayer:GetTeam();
+    { "diplomacy", function(f, p)
+        local iPlayer, iTeam = p:GetID(), p:GetTeam();
         local pTeam = Teams[iTeam];
-        local met, wars, friends, denounced, embassies, borders, pacts, research = 0, 0, 0, 0, 0, 0, 0, 0;
-        for iOther = 0, MAX_MAJOR_CIVS - 1 do
-            local pOther = Players[iOther];
-            if iOther ~= iPlayer and pOther and pOther:IsAlive() and pOther:GetTeam() ~= iTeam then
-                local iOtherTeam = pOther:GetTeam();
-                if pTeam:IsHasMet(iOtherTeam) then
-                    met = met + 1;
-                    if pTeam:IsAtWar(iOtherTeam) then wars = wars + 1; end
-                    if pPlayer:IsDoF(iOther) then friends = friends + 1; end
-                    if pOther:IsDenouncedPlayer(iPlayer) then denounced = denounced + 1; end
-                    if pTeam:IsHasEmbassyAtTeam(iOtherTeam) then embassies = embassies + 1; end
-                    if Teams[iOtherTeam]:IsAllowsOpenBordersToTeam(iTeam) then borders = borders + 1; end
-                    if pTeam:IsDefensePact(iOtherTeam) then pacts = pacts + 1; end
-                    if pTeam:IsHasResearchAgreement(iOtherTeam) then research = research + 1; end
+        local wars, friends, denounced, borders, underdog = 0, 0, 0, 0, 0;
+        local bully = 0;
+        local myMight = Might(p);
+        for i = 1, #f.rivals do
+            local other = f.rivals[i];
+            local iOther, iOtherTeam = other:GetID(), other:GetTeam();
+            if pTeam:IsHasMet(iOtherTeam) then
+                if pTeam:IsAtWar(iOtherTeam) then
+                    wars = wars + 1;
+                    if Might(other) > myMight then underdog = 1; end
+                    if Might(other) < myMight then bully = 1; end
+                end
+                if p:IsDoF(iOther) then friends = friends + 1; end
+                if other:IsDenouncedPlayer(iPlayer) then denounced = denounced + 1; end
+                if Teams[iOtherTeam]:IsAllowsOpenBordersToTeam(iTeam) then borders = borders + 1; end
+            end
+        end
+        f.wars, f.friends, f.denouncedBy, f.openBorders = wars, friends, denounced, borders;
+        f.underdog, f.bully = underdog, bully;
+    end },
+    { "unfriendly", function(f, p)
+        local pTeam, n = Teams[p:GetTeam()], 0;
+        for i = 1, #f.rivals do
+            local other = f.rivals[i];
+            if not other:IsHuman() and pTeam:IsHasMet(other:GetTeam()) then
+                local approach = p:GetApproachTowardsUsGuess(other:GetID());
+                if approach == MajorCivApproachTypes.MAJOR_CIV_APPROACH_HOSTILE
+                    or approach == MajorCivApproachTypes.MAJOR_CIV_APPROACH_GUARDED then
+                    n = n + 1;
                 end
             end
         end
-        f.met, f.wars, f.friends, f.denouncedBy = met, wars, friends, denounced;
-        f.embassies, f.openBorders, f.defPacts, f.researchPacts = embassies, borders, pacts, research;
+        f.unfriendly = n;
     end },
-    { "artists", function(f, _, p)
-        local n, id = 0, ID("SPECIALIST_ARTIST");
-        for pCity in p:Cities() do n = n + pCity:GetSpecialistCount(id); end
-        f.artists = n;
+    { "smallArmy", function(f, p)
+        local units = 0;
+        for pUnit in p:Units() do
+            if pUnit:IsCombatUnit() then units = units + 1; end
+        end
+        f.smallArmy = units < 10 and 1 or 0;
     end },
-    { "writers", function(f, _, p)
-        local n, id = 0, ID("SPECIALIST_WRITER");
-        for pCity in p:Cities() do n = n + pCity:GetSpecialistCount(id); end
-        f.writers = n;
+    { "tradeAll", function(f, p)
+        local reached = {};
+        for _, route in ipairs(p:GetTradeRoutes()) do reached[route.ToID] = true; end
+        local all = #f.rivals > 0;
+        for i = 1, #f.rivals do
+            if not reached[f.rivals[i]:GetID()] then all = false; end
+        end
+        f.tradeAll = all and 1 or 0;
     end },
-    { "scientists", function(f, _, p)
-        local n, id = 0, ID("SPECIALIST_SCIENTIST");
-        for pCity in p:Cities() do n = n + pCity:GetSpecialistCount(id); end
-        f.scientists = n;
-    end },
-    { "engineers", function(f, _, p)
-        local n, id = 0, ID("SPECIALIST_ENGINEER");
-        for pCity in p:Cities() do n = n + pCity:GetSpecialistCount(id); end
-        f.engineers = n;
-    end },
-    { "science",     function(f, _, p) f.science = p:GetScience(); end },
-    { "culture",     function(f, _, p) f.culture = p:GetTotalJONSCulturePerTurn(); end },
-    { "tourism",     function(f, _, p) f.tourism = p:GetTourism(); end },
-    { "influential", function(f, _, p) f.influential = p:GetNumCivsInfluentialOn(); end },
-    { "policies",    function(f, _, p) f.policies = p:GetNumPolicies(); end },
-    { "branches",    function(f, _, p) f.branches = p:GetNumPolicyBranchesFinished(); end },
-    { "wonders",     function(f, _, p) f.wonders = p:GetNumWorldWonders(); end },
-    { "pantheon",    function(f, _, p) f.pantheon = Flag(p:HasCreatedPantheon()); end },
-    { "religion",    function(f, _, p) f.religion = Flag(p:HasCreatedReligion()); end },
-    { "goldenAge",   function(f, _, p) f.goldenAge = Flag(p:IsGoldenAge()); end },
-    { "happiness",   function(f, _, p) f.happiness = p:GetExcessHappiness(); end },
-    { "gold",        function(f, _, p) f.gold = p:GetGold(); end },
-    { "goldRate",    function(f, _, p) f.goldRate = p:CalculateGoldRate(); end },
-    { "tradeRoutes", function(f, _, p) f.tradeRoutes = p:GetNumInternationalTradeRoutesUsed(); end },
+    { "influential", function(f, p) f.influential = p:GetNumCivsInfluentialOn(); end },
+    Leader("leadScience",   function(p) return p:GetScience(); end),
+    Leader("leadCulture",   function(p) return p:GetTotalJONSCulturePerTurn(); end),
+    Leader("leadFaith",     function(p) return p:GetTotalFaithPerTurn(); end),
+    Leader("leadHappiness", function(p) return p:GetExcessHappiness(); end),
+    Leader("leadLuxuries",  CountLuxuries),
+    Leader("leadWonders",   function(p) return p:GetNumWorldWonders(); end),
+    Leader("leadNukes",     CountNukes),
+    Leader("leadMight",     Might),
+    Last("lastTechs",       Techs),
 };
 
 local reported = {}; -- log each failure once, never every turn
@@ -406,20 +463,19 @@ local function ReportOnce(key, err)
     end
 end
 
-local function GatherFacts(iPlayer, pPlayer, state)
-    local facts = {};
+local function GatherFacts(pPlayer, state)
+    local facts = { rivals = Rivals(pPlayer) };
     for i = 1, #FactCollectors do
         local entry = FactCollectors[i];
-        local ok, err = pcall(entry[2], facts, iPlayer, pPlayer, state);
+        local ok, err = pcall(entry[2], facts, pPlayer, state);
         if not ok then ReportOnce("fact " .. entry[1], err); end
     end
     return facts;
 end
 
 local function Measure(def, facts)
-    local ok, value = pcall(def.metric, facts);
-    if ok and type(value) == "number" then return value; end
-    if not ok then ReportOnce("metric " .. def.id, value); end
+    local value = facts[def.fact];
+    if type(value) == "number" then return value; end
     return nil;
 end
 
@@ -460,9 +516,9 @@ local function SyncEmpire(pPlayer, state)
     end
 end
 
-local function BuildSnapshot(pPlayer, state)
+local function BuildSnapshot(pPlayer, state, facts)
     local items = {};
-    local facts = GatherFacts(pPlayer:GetID(), pPlayer, state);
+    facts = facts or GatherFacts(pPlayer, state);
     for i = 1, #EthicsDefs do
         local def = EthicsDefs[i];
         local progress = Measure(def, facts) or 0;
@@ -489,18 +545,37 @@ local function BuildSnapshot(pPlayer, state)
     };
 end
 
--- Maintenance discounts: hand back part of the unit upkeep as gold each turn.
--- The naval share is estimated from the fraction of military units that are ships.
-local function RefundMaintenance(iPlayer, pPlayer, state)
-    local bAll, bNavy = state.active.ARMY_15, state.active.ADMIRALTY;
-    if not bAll and not bNavy then return; end
-    local cost = pPlayer:CalculateUnitCost();
-    local share = bAll and 0.25 or 0;
-    if bNavy then
-        local f = GatherFacts(iPlayer, pPlayer, state);
-        if f.units and f.units > 0 then share = share + 0.25 * f.navy / f.units; end
+-- Effects with no database column. Runs from PlayerDoTurn, so every machine applies them.
+local function ApplyTurnEffects(iPlayer, pPlayer, state)
+    local tradePercent, influence, upkeep = 0, 0, 0;
+    for i = 1, #EthicsDefs do
+        local def = EthicsDefs[i];
+        if state.active[def.id] then
+            tradePercent = tradePercent + (def.tradeGoldPercent or 0);
+            influence = influence + (def.influencePerTurn or 0);
+            upkeep = upkeep + (def.maintenancePercent or 0);
+        end
     end
-    pPlayer:ChangeGold(math.floor(cost * share));
+    if upkeep > 0 then -- hand part of the unit upkeep back as Gold
+        pPlayer:ChangeGold(math.floor(pPlayer:CalculateUnitCost() * upkeep / 100));
+    end
+    if tradePercent > 0 then
+        local total = 0; -- FromGPT is our own route income, in hundredths of Gold
+        for _, route in ipairs(pPlayer:GetTradeRoutes()) do
+            total = total + (route.FromGPT or 0);
+        end
+        pPlayer:ChangeGold(math.floor(total * tradePercent / 10000));
+    end
+    if influence > 0 then
+        local pTeam = Teams[pPlayer:GetTeam()];
+        for iMinor = MAX_MAJOR_CIVS, MAX_CIV_PLAYERS - 1 do
+            local pMinor = Players[iMinor];
+            if pMinor and pMinor:IsAlive() and pMinor:IsMinorCiv()
+                and pTeam:IsHasMet(pMinor:GetTeam()) and not pTeam:IsAtWar(pMinor:GetTeam()) then
+                pMinor:ChangeMinorCivFriendshipWithMajor(iPlayer, influence);
+            end
+        end
+    end
 end
 
 local function OnPlayerDoTurn(iPlayer)
@@ -516,11 +591,12 @@ local function OnPlayerDoTurn(iPlayer)
         state.warTurns = 0;
     end
 
+    local facts = nil; -- only gathered on check turns
     local iTurn = Game.GetGameTurn();
-    local interval = math.max(1, math.floor(tonumber(EthicsConfig.EVAL_INTERVAL) or 10));
+    local interval = math.max(1, math.floor(tonumber(EthicsConfig.EVAL_INTERVAL) or 5));
     if iTurn % interval == 0 then
         state.lastEvalTurn = iTurn;
-        local facts = GatherFacts(iPlayer, pPlayer, state);
+        facts = GatherFacts(pPlayer, state);
         for i = 1, #EthicsDefs do
             local def = EthicsDefs[i];
             local value = Measure(def, facts);
@@ -532,9 +608,10 @@ local function OnPlayerDoTurn(iPlayer)
 
     SaveState(iPlayer, pPlayer, state);
     SyncEmpire(pPlayer, state);
-    RefundMaintenance(iPlayer, pPlayer, state);
-    if iPlayer == Game.GetActivePlayer() then
-        LuaEvents.EthicsStateUpdated(iPlayer, BuildSnapshot(pPlayer, state));
+    ApplyTurnEffects(iPlayer, pPlayer, state);
+    -- ethics only change on check turns; the screen asks for fresh figures when opened
+    if facts and iPlayer == Game.GetActivePlayer() then
+        LuaEvents.EthicsStateUpdated(iPlayer, BuildSnapshot(pPlayer, state, facts));
     end
 end
 
@@ -552,7 +629,10 @@ local function OnCityCaptureComplete(iOldOwner, bIsCapital, iX, iY, iNewOwner, i
     local pNewOwner = (iNewOwner ~= nil) and Players[iNewOwner] or nil;
     if IsValidPlayer(iNewOwner, pNewOwner) then
         local state = GetState(iNewOwner, pNewOwner);
-        if bConquest then
+        local pPlot = Map.GetPlot(iX, iY);
+        local pCity = pPlot and pPlot:GetPlotCity() or nil;
+        local retaken = pCity and pCity:GetOriginalOwner() == iNewOwner;
+        if bConquest and not retaken then
             state.conqueredCities = state.conqueredCities + 1;
             SaveState(iNewOwner, pNewOwner, state);
         end
@@ -561,7 +641,15 @@ local function OnCityCaptureComplete(iOldOwner, bIsCapital, iX, iY, iNewOwner, i
     -- the loser's capital may have moved
     local pOldOwner = (iOldOwner ~= nil) and Players[iOldOwner] or nil;
     if IsValidPlayer(iOldOwner, pOldOwner) then
-        SyncEmpire(pOldOwner, GetState(iOldOwner, pOldOwner));
+        local state = GetState(iOldOwner, pOldOwner);
+        -- Liberation: we hand a city, not by conquest, back to its original owner
+        local pPlot = Map.GetPlot(iX, iY);
+        local pCity = pPlot and pPlot:GetPlotCity() or nil;
+        if not bConquest and iNewOwner ~= iOldOwner and pCity and pCity:GetOriginalOwner() == iNewOwner then
+            state.liberatedCities = state.liberatedCities + 1;
+            SaveState(iOldOwner, pOldOwner, state);
+        end
+        SyncEmpire(pOldOwner, state);
     end
 end
 
@@ -588,10 +676,10 @@ GameEvents.PlayerCityFounded.Add(Safe("PlayerCityFounded", OnCityFounded));
 GameEvents.CityCaptureComplete.Add(Safe("CityCaptureComplete", OnCityCaptureComplete));
 GameEvents.CityTrained.Add(Safe("CityTrained", OnCityTrained));
 
-LuaEvents.EthicsRequestState.Add(function()
+LuaEvents.EthicsRequestState.Add(Safe("EthicsRequestState", function()
     local iActive = Game.GetActivePlayer();
     local pPlayer = (iActive ~= nil) and Players[iActive] or nil;
     if IsValidPlayer(iActive, pPlayer) then
         LuaEvents.EthicsStateUpdated(iActive, BuildSnapshot(pPlayer, GetState(iActive, pPlayer)));
     end
-end);
+end));

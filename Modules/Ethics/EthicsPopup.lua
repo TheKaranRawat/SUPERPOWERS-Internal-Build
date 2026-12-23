@@ -16,7 +16,7 @@ local WM_XBUTTONDOWN, WM_XBUTTONUP = 523, 524;
 
 -- Diplo corner button art. Offsets are {x, y} inside the icon sheet.
 local BUTTON_ART = {
-    texture = "DC45_Greatworks.dds",
+    texture = "DC45_AdvisorCounsel.dds",
     normal  = { 0, 0 },
     hover   = { 0, 45 },
     active  = { 0, 90 },  -- shown while the Ethics window is open
@@ -28,9 +28,36 @@ local g_Button = nil;
 local CategoryLabels = {
     DIPLOMATIC = "Politics",
     WARFARE    = "Politics",
-    SCIENCE    = "Innovation",
+    SCIENCE    = "Economy",
     CULTURAL   = "Society",
     NEGATIVE   = "Infamy",
+};
+
+-- See-through settings: 1 is solid, 0 is invisible
+local FRAME_ALPHA  = 1.00;  -- panel frame and its background
+local ROW_ALPHA    = 0.30;  -- coloured band behind each section
+local CARD_ALPHA   = 0.60;  -- inactive cards
+local ACTIVE_ALPHA = 0.80;  -- active cards
+
+local RowTints = {  -- red, green, blue
+    Politics = { 0.66, 0.78, 0.95 },
+    Economy  = { 0.70, 0.90, 0.74 },
+    Society  = { 0.82, 0.73, 0.94 },
+    Infamy   = { 0.96, 0.70, 0.68 },
+};
+
+local CategoryQuotes = {  -- short line under each section title
+    Politics = '"War by other means."',
+    Economy  = '"Death and taxes"',
+    Society  = '"Joy is a legacy too."',
+    Infamy   = '"Every deed leaves a stain."',
+};
+
+local CategoryIcons = {  -- text icon shown before each section title
+    Politics = "[ICON_DIPLOMAT]",
+    Economy  = "[ICON_GOLD]",
+    Society  = "[ICON_CULTURE]",
+    Infamy   = "[ICON_HAPPINESS_4]",
 };
 
 local function TitleText()
@@ -101,7 +128,12 @@ local function RebuildGrid(snapshot)
                 if not row then
                     row = {};
                     ContextPtr:BuildInstanceForControl("CategoryRow", row, Controls.CategoryStack);
-                    row.Header:SetText(name);
+                    row.Header:SetText((CategoryIcons[name] or "") .. " " .. name);
+                    row.Quote:SetText(CategoryQuotes[name] or "");
+                    row.Titles:CalculateSize();
+                    row.Titles:ReprocessAnchoring();
+                    local tint = RowTints[name];
+                    if tint then row.Root:SetColorVal(tint[1], tint[2], tint[3], ROW_ALPHA); end
                     rows[name] = row;
                     rowList[#rowList + 1] = row;
                 end
@@ -118,11 +150,11 @@ local function RebuildGrid(snapshot)
                 card.Cross:SetHide(item.active);
 
                 if not item.active then
-                    card.Fill:SetColorVal(0.11, 0.13, 0.17, 0.80);
+                    card.Fill:SetColorVal(0.11, 0.13, 0.17, CARD_ALPHA);
                 elseif cat == "NEGATIVE" then
-                    card.Fill:SetColorVal(0.42, 0.12, 0.10, 0.90);
+                    card.Fill:SetColorVal(0.42, 0.12, 0.10, ACTIVE_ALPHA);
                 else
-                    card.Fill:SetColorVal(0.10, 0.38, 0.18, 0.90);
+                    card.Fill:SetColorVal(0.10, 0.38, 0.18, ACTIVE_ALPHA);
                 end
             end
         end
@@ -167,10 +199,49 @@ local function OnUpdate(fDTime)
     end
 end
 
+-- Unlock notifications (UI only, kept per player for hotseat)
+local g_Known = {};   -- [player] = ethics that were active in the last snapshot
+local g_Unseen = {};  -- [player] = unlocked since the screen was last opened
+
+local function UpdateBars()
+    if not g_Button then return; end
+    local good, bad = false, false;
+    for _, negative in pairs(g_Unseen[Game.GetActivePlayer()] or {}) do  -- display only
+        if negative then bad = true; else good = true; end
+    end
+    local shift = (good and bad) and 9 or 0;  -- side by side when both show
+    g_Button.GoodBar:SetOffsetVal(-shift, -3);
+    g_Button.BadBar:SetOffsetVal(shift, -3);
+    g_Button.GoodBar:SetHide(not good);
+    g_Button.BadBar:SetHide(not bad);
+end
+
+local function TrackUnlocks(iPlayer, snapshot)
+    if not snapshot or not snapshot.items then return; end
+    local known = g_Known[iPlayer];  -- nil on the first snapshot: nothing is "new" yet
+    local unseen = g_Unseen[iPlayer] or {};
+    local now = {};
+    for i = 1, #snapshot.items do
+        local item = snapshot.items[i];
+        if item.active then
+            now[item.id] = true;
+            if known and not known[item.id] and not g_Open then
+                unseen[item.id] = (item.category == "NEGATIVE");
+            end
+        else
+            unseen[item.id] = nil;  -- lost again before it was looked at
+        end
+    end
+    g_Known[iPlayer], g_Unseen[iPlayer] = now, unseen;
+    UpdateBars();
+end
+
 local function SetOpen(bOpen)
     g_Open = bOpen;
     if g_Button then g_Button.ArtActive:SetHide(not bOpen); end
     if bOpen then
+        g_Unseen[Game.GetActivePlayer()] = {};
+        UpdateBars();
         PlaceWindow();
         ContextPtr:SetHide(false);
         LuaEvents.EthicsRequestState();
@@ -225,6 +296,7 @@ local function HideNow()
     if g_Button then g_Button.ArtActive:SetHide(true); end
 end
 
+Controls.Frame:SetAlpha(FRAME_ALPHA);
 Controls.CloseButton:RegisterCallback(Mouse.eLClick, ClosePopup);
 Controls.InactiveCheck:SetCheck(not g_ShowInactive);
 Controls.InactiveCheck:RegisterCheckHandler(OnHideInactive);
@@ -247,12 +319,21 @@ ContextPtr:SetInputHandler(function(uiMsg, wParam)
 end);
 
 LuaEvents.EthicsStateUpdated.Add(function(iPlayer, snapshot)
-    if iPlayer ~= Game.GetActivePlayer() or ContextPtr:IsHidden() then return; end
+    if iPlayer ~= Game.GetActivePlayer() then return; end
+    TrackUnlocks(iPlayer, snapshot);
+    if ContextPtr:IsHidden() then return; end
     local ok, err = pcall(RebuildGrid, snapshot);
     if not ok then print("Ethics popup: " .. tostring(err)); end
 end);
 
 -- hotseat: never leave one player's figures on screen for the next
-Events.GameplaySetActivePlayer.Add(HideNow);
-Events.LoadScreenClose.Add(InjectButton);
+Events.GameplaySetActivePlayer.Add(function()
+    HideNow();
+    UpdateBars();
+    LuaEvents.EthicsRequestState();
+end);
+Events.LoadScreenClose.Add(function()
+    InjectButton();
+    LuaEvents.EthicsRequestState();  -- starting point for spotting new unlocks
+end);
 HideNow();
