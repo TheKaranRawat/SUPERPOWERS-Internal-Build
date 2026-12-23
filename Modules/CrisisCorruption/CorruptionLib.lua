@@ -75,7 +75,7 @@ L.REDUCTION_POLICIES = {
 --   PerCity = true : Amount for EVERY city that has it     PerCity = false : Amount once if ANY city has it
 --   Cap (optional) : maximum total this entry can add
 L.INCREASE_BUILDINGS = {
-	{ Type = "BUILDING_COURTHOUSE", Amount = 5, PerCity = true, Cap = 100 },
+	-- { Type = "BUILDING_COURTHOUSE", Amount = 5, PerCity = true, Cap = 100 },
 	-- { Type = "BUILDING_PALACE",     Amount = 5, PerCity = false },
 }
 
@@ -83,7 +83,7 @@ L.MAX_INCREASE = 100        -- cap on total increase from all buildings
 
 -- Corruption level (as % of L.MAX) at which cities revolt. Used for the tooltip warning only;
 -- the revolt itself must be implemented in your gameplay script. Set to 0 to hide the warning.
-L.REVOLT_THRESHOLD = 75
+L.REVOLT_THRESHOLD = 60
 
 -- Per-civilization bonuses. Array of entries, so iteration order is identical on all machines.
 -- Several entries may match one civ; they stack.
