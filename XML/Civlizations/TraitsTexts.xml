@@ -1471,7 +1471,10 @@
 		<Replace Tag="TXT_KEY_CITY_STATE_QUEST_DENOUNCE_MAJOR_FORMAL"><Text>Impose a trade embargo on {1_CivName}</Text></Replace>
 		<Replace Tag="TXT_KEY_DIPLO_MUTUAL_ENEMY"><Text>You have embargoed one of their declared enemies!</Text></Replace>
 		<Replace Tag="TXT_KEY_VO_TREATMENT_DENOUNCING"><Text>Embargoing them: {1_Num}</Text></Replace>
-			
+		
+		<Row Tag="TXT_KEY_SWEEP_TIP">
+            <Text>[ICON_CITY_STATE] Within City Air Defense Range[NEWLINE]Land units near a city will scramble Air Defenses</Text>
+        </Row>
 
 	</Language_en_US>
 	
