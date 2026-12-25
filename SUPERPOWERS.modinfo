@@ -1106,6 +1106,7 @@
     <File md5="6DE77B8FDE14FBB56CD3BFF77C173044" import="0">Lua/Utility/Policy_FreeBuildingClass.lua</File>
     <File md5="D70E771F508AABE762D16C802DD15B69" import="0">Lua/Utility/Policy_FreeBuildingClass.xml</File>
     <File md5="D940C10584DAF2F6F945220B160F57A1" import="1">Lua/Utility/UtilityFunctions.lua</File>
+    <File md5="D940C10584DAF2F6F945220B160F57A1" import="1">Lua/Utility/MPMP_Maker.lua</File>
     <File md5="95FEC49A08B85281E54705E4D8EE4E21" import="0">SQL/DeletionFixinator.sql</File>
     <File md5="D7684AD583C1B7A31836CCC90FC7544C" import="0">SQL/Deletor.sql</File>
     <File md5="A0770B1C7BE7E66AB2AE64D63E40D706" import="0">SQL/GeneralTweaks.sql</File>
@@ -3363,7 +3364,10 @@
       <Description>EthicsSystem</Description>
     </EntryPoint>
 
-    
+    <EntryPoint type="InGameUIAddin" file="Lua/Utility/MPMP_Maker.lua">
+      <Name>MPMP_Maker</Name>
+      <Description>MPMP_Maker</Description>
+    </EntryPoint>
     
 
 	<!-- END MODULE -->
