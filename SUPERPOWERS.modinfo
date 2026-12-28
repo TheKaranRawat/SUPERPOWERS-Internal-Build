@@ -1127,6 +1127,8 @@
     <File md5="35EB9EFB706C3D5B9AE0585CD112BD9C" import="1">UI/GameSetup/BG_vignette.dds</File>
     <File md5="79EB5D80D9B8AFEACFCF23240E2FFF1D" import="1">UI/GameSetup/BG_vignette_top.dds</File>
     <File md5="F295E36835C1DEF866D9FC05B7D95EC8" import="1">UI/GameSetup/UnitFlagDropShadow.dds</File>
+    <File md5="F295E36835C1DEF866D9FC05B7D95EC8" import="1">UI/GameSetup/panel_shadow.dds</File>    
+    <File md5="F295E36835C1DEF866D9FC05B7D95EC8" import="1">UI/GameSetup/MiniMapDropShadow.dds</File>
     <File md5="9DD1069AED7A1EF2B3E615662DA6989C" import="1">UI/GameSetup/EventBannerShadow.dds</File>
     <File md5="487920454722E7F3340922F904D40C7E" import="1">UI/GameSetup/MiniMapPanelShadow.dds</File>
     <File md5="501D5471B70DD9E19DCA7552D8305E4D" import="1">UI/GameSetup/SP_Logo.dds</File>
