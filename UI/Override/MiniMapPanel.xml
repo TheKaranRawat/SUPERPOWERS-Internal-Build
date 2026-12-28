@@ -17,18 +17,18 @@
     <Image ID="MiniMapShadow" Hidden="1" Anchor="R,B" Offset="0,-2" Size="432,288" Texture="MiniMapPanelShadow.dds" />
 
     <!-- Rounded frame, same style as the unit panel. Faint larger copies behind it make the soft shadow. -->
-    <Grid Anchor="R,B" Offset="5,-14" Size="360,284" Style="Grid9DetailSix140" Color="0,0,0,8" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="359,283" Style="Grid9DetailSix140" Color="0,0,0,11" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="358,282" Style="Grid9DetailSix140" Color="0,0,0,14" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="357,281" Style="Grid9DetailSix140" Color="0,0,0,17" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="356,280" Style="Grid9DetailSix140" Color="0,0,0,20" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="355,279" Style="Grid9DetailSix140" Color="0,0,0,23" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="354,278" Style="Grid9DetailSix140" Color="0,0,0,26" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="353,277" Style="Grid9DetailSix140" Color="0,0,0,29" />
-    <Grid ID="MinimapFrame" Anchor="R,B" Offset="5,-14" Size="352,276" Style="Grid9DetailSix140" Color="255,255,255,220" ConsumeMouse="1" />
-    <Button Anchor="R,B" Offset="20,28" Size="320,190" ID="Minimap" NoStateChange="1" ConsumeMouse="1" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="296,246" Style="Grid9DetailSix140" Color="0,0,0,8" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="295,245" Style="Grid9DetailSix140" Color="0,0,0,11" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="294,244" Style="Grid9DetailSix140" Color="0,0,0,14" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="293,243" Style="Grid9DetailSix140" Color="0,0,0,17" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="292,242" Style="Grid9DetailSix140" Color="0,0,0,20" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="291,241" Style="Grid9DetailSix140" Color="0,0,0,23" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="290,240" Style="Grid9DetailSix140" Color="0,0,0,26" />
+    <Grid Anchor="R,B" Offset="5,-14" Size="289,239" Style="Grid9DetailSix140" Color="0,0,0,29" />
+    <Grid ID="MinimapFrame" Anchor="R,B" Offset="5,-14" Size="288,238" Style="Grid9DetailSix140" Color="255,255,255,220" ConsumeMouse="1" />
+    <Button Anchor="R,B" Offset="20,28" Size="256,152" ID="Minimap" NoStateChange="1" ConsumeMouse="1" />
 
-    <Stack ID="SideStack" Padding="-20" Anchor="R,B" Offset="367,-29" StackGrowth="Right" >
+    <Stack ID="SideStack" Padding="-20" Anchor="R,B" Offset="303,-29" StackGrowth="Right" >
 
         <Grid ID="LegendFrame" Anchor="R,B" Padding="30,54" Offset="0,0" Style="Grid9DetailSix140" Hidden="1" ConsumeMouse="1" >
             <Stack ID="LegendStack" Anchor="C,C" Padding="5" Offset="0,0" StackGrowth="Bottom" >
@@ -63,7 +63,7 @@
     </Stack>
     <Image Hidden="1" Anchor="R,B"  Offset="337,0" Texture="assets\UI\Art\WorldView\BottomRight128x224.dds" Size="128.224" />
 
-    <Stack Anchor="R,B" Offset="339,56" Padding="-13" StackGrowth="Top" >
+    <Stack Anchor="R,B" Offset="275,56" Padding="-13" StackGrowth="Top" >
 
         <!-- Auto End Turn toggle: first child = bottom of the column, everything else is pushed up.
              Sheet rows (45px): normal / hover / pressed / disabled.
@@ -92,10 +92,10 @@
 
     </Stack>
 
-    <!-- Help (?) button: same horizontal position as before (342 from the right edge), now vertically between the
+    <!-- Help (?) button: same horizontal position as before (281 from the right edge), now vertically between the
          auto end turn button (bottom) and the map options scroll (top). Offset y = distance from the bottom;
          raise it to move the help button up, lower it to move it down. Drawn after the stack so it sits on top. -->
-    <Button ConsumeMouseOver="1" ID="HelpButtonMini" Anchor="R,B" Offset="345,85" Size="32,32" Texture="HelpButton_32.dds" StateOffsetIncrement="0,0" ToolTip="TXT_KEY_CONTROLS_HELP" />
+    <Button ConsumeMouseOver="1" ID="HelpButtonMini" Anchor="R,B" Offset="281,85" Size="32,32" Texture="HelpButton_32.dds" StateOffsetIncrement="0,0" ToolTip="TXT_KEY_CONTROLS_HELP" />
 
 
 
@@ -106,7 +106,7 @@
 
 
 <!-- Pause-on-trade-deal tick box: bottom-right of the auto end turn button. Last, so it draws on top. -->
-    <CheckBox ID="AutoEndTurnDealCheck" Anchor="R,B" Offset="331,35" IsChecked="0" />
+    <CheckBox ID="AutoEndTurnDealCheck" Anchor="R,B" Offset="267,35" IsChecked="0" />
 
     </Container>
 

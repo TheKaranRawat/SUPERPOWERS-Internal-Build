@@ -4,38 +4,38 @@
 	<!-- EndTurnButton shadow: 12px fade above the button -->
 <!-- EndTurnButton diagonal shadow, short and soft -->
 
-	<GridButton ID="EndTurnButton" Size="320,36" Anchor="R,B" Offset="50,254" ConsumeMouse="1" >
+	<GridButton ID="EndTurnButton" Size="270,36" Anchor="R,B" Offset="43,216" ConsumeMouse="1" >
 		<GridData Style="Grid9DarkBlue8Button" />
 
 		<!-- Production Highlight TopFrame2 -->
-		<AlphaAnim ID="EndTurnButtonProductionAlpha" Anchor="C,C" Size="300,36" Cycle="Bounce" Speed="1" AlphaStart=".55" AlphaEnd=".6" Hidden="1" >
-			<Grid Size="320,36" Anchor="C,C" Style="Grid9Production8" />
-			<ScrollAnim Offset="0,-6" Size="320.48" Speed="0.05" Texture="Production256.dds" MaskTexture="BubblesMask336x48.dds" />
+		<AlphaAnim ID="EndTurnButtonProductionAlpha" Anchor="C,C" Size="250,36" Cycle="Bounce" Speed="1" AlphaStart=".55" AlphaEnd=".6" Hidden="1" >
+			<Grid Size="270,36" Anchor="C,C" Style="Grid9Production8" />
+			<ScrollAnim Offset="0,-6" Size="270.48" Speed="0.05" Texture="Production256.dds" MaskTexture="BubblesMask336x48.dds" />
 		</AlphaAnim>
 
 		<!-- Science Highlight -->
-		<AlphaAnim ID="EndTurnButtonScienceAlpha" Anchor="C,C" Size="300,36" Cycle="Bounce" Speed="1" AlphaStart=".25" AlphaEnd=".6" Hidden="1">
-			<Grid Size="320,36" Anchor="C,C" Style="Grid9Science8" />
-			<ScrollAnim Offset="0,-6" Size="320.48" Speed="0.25" Texture="Bubbles256.dds" MaskTexture="BubblesMask336x48.dds" />
+		<AlphaAnim ID="EndTurnButtonScienceAlpha" Anchor="C,C" Size="250,36" Cycle="Bounce" Speed="1" AlphaStart=".25" AlphaEnd=".6" Hidden="1">
+			<Grid Size="270,36" Anchor="C,C" Style="Grid9Science8" />
+			<ScrollAnim Offset="0,-6" Size="270.48" Speed="0.25" Texture="Bubbles256.dds" MaskTexture="BubblesMask336x48.dds" />
 		</AlphaAnim>
 
 		<!-- Free Tech Highlight -->
-		<AlphaAnim ID="EndTurnButtonFreeTechAlpha" Anchor="C,C" Size="300,36" Cycle="Bounce" Speed="1" AlphaStart=".75" AlphaEnd=".6" Hidden="1">
-			<Grid Size="320,36" Anchor="C,C" Style="Grid9Production8" />
-			<ScrollAnim Offset="0,-6" Size="320.48" Speed="0.25" Texture="Bubbles256Orange.dds" MaskTexture="BubblesMask336x48.dds" />
+		<AlphaAnim ID="EndTurnButtonFreeTechAlpha" Anchor="C,C" Size="250,36" Cycle="Bounce" Speed="1" AlphaStart=".75" AlphaEnd=".6" Hidden="1">
+			<Grid Size="270,36" Anchor="C,C" Style="Grid9Production8" />
+			<ScrollAnim Offset="0,-6" Size="270.48" Speed="0.25" Texture="Bubbles256Orange.dds" MaskTexture="BubblesMask336x48.dds" />
 		</AlphaAnim>
 
 		<!-- Generic Highlight -->
-		<AlphaAnim ID="EndTurnButtonEndTurnAlpha" Anchor="C,C" Size="300,36" Cycle="Bounce" Speed="1" AlphaStart=".25" AlphaEnd=".6" Hidden="1">
-			<Grid Size="320,36" Anchor="C,C" Style="Grid9Highlight8" />
+		<AlphaAnim ID="EndTurnButtonEndTurnAlpha" Anchor="C,C" Size="250,36" Cycle="Bounce" Speed="1" AlphaStart=".25" AlphaEnd=".6" Hidden="1">
+			<Grid Size="270,36" Anchor="C,C" Style="Grid9Highlight8" />
 		</AlphaAnim>
 
 		<Label ID="EndTurnText" Anchor="C,C" Offset="0,0" String="END TURN" Color0="255.255.200.255" Color1="0.0.0.128" Color2="255.255.200.255" Font="InstrumentItalic20" FontStyle="SoftShadow" />
-		<Grid Anchor="C,C" Size="324,40" Style="Grid9Frame" />
+		<Grid Anchor="C,C" Size="274,40" Style="Grid9Frame" />
 
 		<ShowOnMouseOver>
-			<AlphaAnim ID="EndTurnButtonMouseOverAlpha" Anchor="C,C" Size="320,36" Cycle="Bounce" Speed="1" AlphaStart=".25" AlphaEnd=".6">
-				<Grid Size="320,36" Anchor="C,C" Style="Grid9Highlight8" />
+			<AlphaAnim ID="EndTurnButtonMouseOverAlpha" Anchor="C,C" Size="270,36" Cycle="Bounce" Speed="1" AlphaStart=".25" AlphaEnd=".6">
+				<Grid Size="270,36" Anchor="C,C" Style="Grid9Highlight8" />
 			</AlphaAnim>
 			<AlphaAnim Anchor="R,C" AnchorSide="O.O" Offset="-2,0" Size="16,32" TextureOffset="16.0" Texture="buttonsidesglow.dds" Cycle="Bounce" Speed="1" AlphaStart=".99" AlphaEnd=".25"/>
 			<AlphaAnim Anchor="L,C" AnchorSide="O.O" Offset="-2,0" Size="16,32" Texture="buttonsidesglow.dds" Cycle="Bounce" Speed="1" AlphaStart=".99" AlphaEnd=".25"/>
@@ -1482,7 +1482,7 @@ OuterStack
 	</Container>
 
 
-	<Stack ID="OuterStack" Anchor="R,B" StackGrowth="Top" Padding="0" Offset="0,300" >
+	<Stack ID="OuterStack" Anchor="R,B" StackGrowth="Top" Padding="0" Offset="0,262" >
 
 		<Stack ID="BigStack" Anchor="R,B" StackGrowth="Left" Padding="0" >
 
