@@ -197,13 +197,13 @@
 				<AIWorkRateModifier>200</AIWorkRateModifier>
 				<AIUnhappinessPercent>90</AIUnhappinessPercent>
 				<AIGrowthPercent>85</AIGrowthPercent>
-				<AITrainPercent>70</AITrainPercent>
+				<AITrainPercent>80</AITrainPercent>
 				<AIWorldTrainPercent>90</AIWorldTrainPercent>
-				<AIConstructPercent>45</AIConstructPercent>
-				<AIWorldConstructPercent>65</AIWorldConstructPercent>
+				<AIConstructPercent>70</AIConstructPercent>
+				<AIWorldConstructPercent>70</AIWorldConstructPercent>
 				<AICreatePercent>90</AICreatePercent>
 				<AIWorldCreatePercent>90</AIWorldCreatePercent>
-				<AIBuildingCostPercent>50</AIBuildingCostPercent>
+				<AIBuildingCostPercent>70</AIBuildingCostPercent>
 				<AIUnitCostPercent>30</AIUnitCostPercent>
 				<AIUnitSupplyPercent>0</AIUnitSupplyPercent>
 				<AIUnitUpgradePercent>5</AIUnitUpgradePercent>
