@@ -785,7 +785,7 @@ cs new ally slowdown
 auto policy order
 	notif icons smaller
 production/policy icons
-religion founded spread to all cities
+	religion founded spread to all cities
 city found lua slowdown
 	wonder fadeout speed
 	prevent disjointed border growth
