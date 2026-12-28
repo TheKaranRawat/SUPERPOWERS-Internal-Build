@@ -761,6 +761,54 @@ WC PROPOSAL ICONS
 	remove air strioke icon from fighters
 delete unit do not ask for confirm
 hide target cursor for units that end turn after attack
+reduce huge size
+
+	mouse tooltip disable for melee
+faith tenets simplif
+	prevent CS from joining wars
+	over_resource notif fix
+	war tracker peace icon adjust
+	war tracker click on civ to make peace
+raise diplomacy response buttons
+trade route increase
+leader tooltip show luxuries
+religious icon fixes
+forest farming upgrade
+	reduce embarked strength
+disable clock
+unit/minimap panel raise from edge
+
+trade deal auto close after accept
+	show owned resources in deal
+cs new ally slowdown
+	one more trade route early
+auto policy order
+	notif icons smaller
+production/policy icons
+religion founded spread to all cities
+city found lua slowdown
+	wonder fadeout speed
+	prevent disjointed border growth
+counter fire automated
+	bonus vs domain for naval
+great prophets only convert half city
+	60 turn deals
+	faster move animas
+blockade reduces city health
+units lost notif
+peace icon
+	owned luxury should include purchases
+copy production/put at front
+	fix CS/diplo overflowing on diplomacy screen
+diplo ribbon friendly icon with no DoF
+unhappiness penalty tooltip
+	city strength tooltip text adjust
+	reduce project cost
+	refugee tooltip hidden if civs unknown, should show attacker civ on the right
+	move spy button CS
+project icon/ notif when project started
+	enemy city red border
+	SPY OVERVIEW RIGHT CLICK CLOSE
 ------------------------------------------------
 BUILDING_CITYSTATE_RESOURCE	TXT_KEY_TP_HAPPINESS_SOURCES
 UI thinks that we can't end turn, but the notification system disagrees
@@ -815,6 +863,14 @@ settler at city size 6
 crash guard -> murph
 unitselect -> 1912
 cursor attack icon -> mur
+TOOLTIPS -> LOMAN2
+CITY BANNER -> LOMAN2
+diplo embargo ->1913
+PANTHEONS -> 1913
+TILT SHIFT ->1914
+leagueoverview->2029
+UNIT PANEL -> 1915
+minimap -> kraw, mur
 
 DESTROYER [UNITCOMBAT_NAVALMELEE] -> PROMOTION_DESTROYER_COMBAT	(destroyer)
 CRUISER [UNITCOMBAT_NAVALRANGED] -> PROMOTION_ANTI_AIR_SHIP (ciws) 	PROMOTION_NAVAL_RANGED_CRUISER (cruiser)
