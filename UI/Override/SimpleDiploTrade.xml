@@ -20,7 +20,9 @@
 		</Button>
 	</Instance>
 	<Instance Name="PocketResource">
-		<Button Style="TradeItemButton" Anchor="L,C" String="[ICON_RES_IRON] IRON" ID="Button"/>
+		<Button Style="TradeItemButton" Anchor="L,C" String="[ICON_RES_IRON] IRON" ID="Button">
+			<Box ID="OwnedHighlight" Size="parent,parent" Color="40,180,60,60" Hidden="1"/>
+		</Button>
 	</Instance>
 	<Instance Name="PocketVote">
 		<Button Style="TradeItemButton" Anchor="L,C" ID="Button">
