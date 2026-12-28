@@ -32,7 +32,7 @@ local CFG = {
     -- Who can have cities revolt (CorruptionLib.AFFECT_HUMANS / AFFECT_AI must also allow it)
     RevoltForHumans    = true,
     RevoltForAI        = true,
-    AILimitMultiplier  = 0.6,    -- AI revolt limit = CorruptionLimit x this (below 1 = AI revolts sooner)
+    AILimitMultiplier  = 0.9,    -- AI revolt limit = CorruptionLimit x this (below 1 = AI revolts sooner)
 
     -- Can cities the player FOUNDED revolt (to the barbarians)?
     -- "OFF" = never, "HUMANS" = human players only, "AI" = AI only, "BOTH" = everyone
