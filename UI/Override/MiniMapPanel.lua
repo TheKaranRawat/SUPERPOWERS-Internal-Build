@@ -11,6 +11,7 @@ local g_IconModes = GetStrategicViewIconSettings();
 function OnMinimapInfo( uiHandle, width, height, paddingX )
     Controls.Minimap:SetTextureHandle( uiHandle );
     Controls.Minimap:SetSizeVal( width, height );
+    Controls.MinimapFrame:SetSizeVal( width + 32, height + 86 );   -- keep the background fitted around the map
 end
 Events.MinimapTextureBroadcastEvent.Add( OnMinimapInfo );
 UI:RequestMinimapBroadcast();
