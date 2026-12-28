@@ -16,15 +16,11 @@
 
     <Image ID="MiniMapShadow" Hidden="1" Anchor="R,B" Offset="0,-2" Size="432,288" Texture="MiniMapPanelShadow.dds" />
 
-    <!-- Rounded frame, same style as the unit panel. Faint larger copies behind it make the soft shadow. -->
-    <Grid Anchor="R,B" Offset="5,-14" Size="296,246" Style="Grid9DetailSix140" Color="0,0,0,8" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="295,245" Style="Grid9DetailSix140" Color="0,0,0,11" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="294,244" Style="Grid9DetailSix140" Color="0,0,0,14" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="293,243" Style="Grid9DetailSix140" Color="0,0,0,17" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="292,242" Style="Grid9DetailSix140" Color="0,0,0,20" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="291,241" Style="Grid9DetailSix140" Color="0,0,0,23" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="290,240" Style="Grid9DetailSix140" Color="0,0,0,26" />
-    <Grid Anchor="R,B" Offset="5,-14" Size="289,239" Style="Grid9DetailSix140" Color="0,0,0,29" />
+    <!-- Soft drop shadow. Drawn first so it sits behind the frame.
+         Offset = "from right,from bottom"; lower the second number to drop the shadow further. -->
+    <Image ID="PanelDropShadow" Anchor="R,B" Offset="-50,-38" Size="424,310" Texture="MiniMapDropShadow.dds" />
+
+    <!-- Rounded frame, same style as the unit panel. -->
     <Grid ID="MinimapFrame" Anchor="R,B" Offset="5,-14" Size="288,238" Style="Grid9DetailSix140" Color="255,255,255,220" ConsumeMouse="1" />
     <Button Anchor="R,B" Offset="20,28" Size="256,152" ID="Minimap" NoStateChange="1" ConsumeMouse="1" />
 
@@ -95,7 +91,7 @@
     <!-- Help (?) button: same horizontal position as before (281 from the right edge), now vertically between the
          auto end turn button (bottom) and the map options scroll (top). Offset y = distance from the bottom;
          raise it to move the help button up, lower it to move it down. Drawn after the stack so it sits on top. -->
-    <Button ConsumeMouseOver="1" ID="HelpButtonMini" Anchor="R,B" Offset="281,85" Size="32,32" Texture="HelpButton_32.dds" StateOffsetIncrement="0,0" ToolTip="TXT_KEY_CONTROLS_HELP" />
+    <Button ConsumeMouseOver="1" ID="HelpButtonMini" Anchor="R,B" Offset="275,85" Size="32,32" Texture="HelpButton_32.dds" StateOffsetIncrement="0,0" ToolTip="TXT_KEY_CONTROLS_HELP" />
 
 
 

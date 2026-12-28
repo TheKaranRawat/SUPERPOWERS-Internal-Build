@@ -67,15 +67,8 @@
 
   <!-- Background -->
   <!-- Background shadow: largest and faintest first -->
-  <Grid Anchor="L,B" Offset="125,30" Size="376,207" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,8" />
-<Grid Anchor="L,B" Offset="125,30" Size="375,206" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,11" />
-<Grid Anchor="L,B" Offset="125,30" Size="374,205" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,14" />
-<Grid Anchor="L,B" Offset="125,30" Size="373,204" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,17" />
-<Grid Anchor="L,B" Offset="125,30" Size="372,203" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,20" />
-<Grid Anchor="L,B" Offset="125,30" Size="371,202" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,23" />
-<Grid Anchor="L,B" Offset="125,30" Size="370,201" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,26" />
-<Grid Anchor="L,B" Offset="125,30" Size="369,200" Padding="0,0" Style="Grid9DetailFive140" Color="0,0,0,29" />
-
+    <!-- Background shadow: one texture behind the panel and portrait -->
+  <Image Anchor="L,B" Offset="0,7" Size="556,299" Texture="panel_shadow.dds" ID="PanelShadow" />
   <!-- Original background (unchanged, keep its children and </Grid>) -->
   <Grid Anchor="L,B" Offset="125,30" Size="368,199" Padding="0,0" Style="Grid9DetailFive140" Color="255,255,255,220" Hidden="0" ConsumeMouse="1">
 	<!-- civ icon -->
@@ -172,7 +165,8 @@
 
   <!-- Unit Portrait  -->
 
-  
+    <!-- Portrait drop shadow -->
+    <Image Anchor="L,B" Offset="15,-3" Size="256,256" Texture="256x256Frame.dds" Color="0,0,0,140" />
 
     <!-- Portrait ring: adjust Offset to line it up -->
     <Image Anchor="L,B" Offset="4,7" Size="256,256" Texture="256x256Frame.dds" Hidden="0" ID="PortraitRing" />
