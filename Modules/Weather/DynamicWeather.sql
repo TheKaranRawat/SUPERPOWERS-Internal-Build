@@ -9,7 +9,7 @@ INSERT INTO ArtDefine_StrategicView (StrategicViewType, TileType, Asset)
 VALUES ('ART_DEF_IMPROVEMENT_DW_CLOUD', 'Improvement', 'DW_SV.dds');
 
 -- CLOUD SCALE: bigger = larger and probably higher (try 1.6 to 2.4)
-UPDATE ArtDefine_Landmarks SET Scale = 3.2
+UPDATE ArtDefine_Landmarks SET Scale = 2.8
 WHERE ImprovementType = 'ART_DEF_IMPROVEMENT_DW_CLOUD';
 
 -- UNIT PENALTIES for units under clouds (edit the numbers to taste)
