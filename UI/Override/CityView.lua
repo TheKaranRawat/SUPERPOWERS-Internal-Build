@@ -14,6 +14,15 @@
 --   * extra nil / stale-state guards, multiplayer turn guards on all actions
 ------------------------------------------------------
 ------------------------------------------------------
+-- PUPPET BUTTON: user configuration
+------------------------------------------------------
+-- Icon of any tech or unit, by its database Type, e.g.
+-- "TECH_IRON_WORKING", "TECH_CIVIL_SERVICE", "UNIT_SWORDSMAN", "UNIT_GREAT_GENERAL"
+-- (not a local: the city view function is close to Lua's variable limits)
+PUPPET_BUTTON_ICON = "TECH_IRON_WORKING"
+LIBERATE_BUTTON_ICON = "TECH_PHILOSOPHY"
+
+------------------------------------------------------
 -- AUTO-FILL SPECIALISTS: user configuration
 ------------------------------------------------------
 local AUTOFILL_CONFIG = {
@@ -39,6 +48,36 @@ local AUTOFILL_CONFIG = {
 -- namespace for the auto-fill feature; lives outside the big closure below
 -- because Lua allows at most 200 local variables per function
 local AutoFill = {}
+
+-- Automated cities: hand-picked items line up at the front in click order.
+-- Kept on the AutoFill table so the big closure gets no extra local variables.
+AutoFill.picks = { cityID = -1, turn = -1, count = 0 }
+
+function AutoFill.ResetPicks()
+	AutoFill.picks.cityID = -1
+end
+
+function AutoFill.PushPick( city, orderID, itemID, toVeryFront )
+	-- an item the city can't produce is not pushed, so nothing must be moved or counted
+	if ( orderID == OrderTypes.ORDER_TRAIN and not city:CanTrain( itemID ) )
+		or ( orderID == OrderTypes.ORDER_CONSTRUCT and not city:CanConstruct( itemID ) )
+		or ( orderID == OrderTypes.ORDER_CREATE and not city:CanCreate( itemID ) )
+	then
+		return
+	end
+	local picks = AutoFill.picks
+	if picks.cityID ~= city:GetID() or picks.turn ~= Game.GetGameTurn() then
+		picks.cityID, picks.turn, picks.count = city:GetID(), Game.GetGameTurn(), 0
+	end
+	local length = city:GetOrderQueueLength()
+	local position = toVeryFront and 0 or math.min( picks.count, length )
+	-- add at the bottom, then swap upwards into place
+	Game.CityPushOrder( city, orderID, itemID, false, false, true )
+	for i = length - 1, position, -1 do
+		Game.SelectedCitiesGameNetMessage( GameMessageTypes.GAMEMESSAGE_SWAP_ORDER, i )
+	end
+	picks.count = picks.count + 1
+end
 
 include( "EUI_tooltips" )
 
@@ -147,6 +186,7 @@ local g_rightTipControls = {}
 local g_leftTipControls = {}
 TTManager:GetTypeControlTable( "EUI_CityViewRightTooltip", g_rightTipControls )
 TTManager:GetTypeControlTable( "EUI_CityViewLeftTooltip", g_leftTipControls )
+g_leftTipControls.Box:SetAlpha( 0.88 ) -- lower is more see-through (text fades too)
 
 local g_worldPositionOffset = { x = 0, y = 0, z = 30 }
 local g_worldPositionOffset2 = { x = 0, y = 35, z = 0 }
@@ -432,6 +472,7 @@ local function ExitCityButNotScreen()
 	g_isButtonPopupChooseProduction = false
 	g_chainVisited = {}
 	g_queuedItemNumber = false
+	AutoFill.ResetPicks()
 	Controls.RightScrollPanel:SetScrollValue( 0 )
 	return CancelBuildingSale()
 end
@@ -488,6 +529,7 @@ local function CloseOrAdvanceCityScreen()
 			g_rightTipControls.Box:SetHide( true )
 			Controls.RightScrollPanel:SetScrollValue( 0 )
 			CancelBuildingSale()
+			AutoFill.ResetPicks()
 			UI.SelectCity( nextCity )
 			return UI.LookAtSelectionPlot()
 		end
@@ -652,6 +694,125 @@ local function BuildingToolTip( control )
 	end
 end
 
+-- Compact production tooltip: stats on one line under the name, costs beside the name
+local function ShortNumber( n )
+	if n >= 1000 then
+		return ( ( "%.1f" ):format( n / 1000 ):gsub( "%.0$", "" ) ) .. "K"
+	end
+	return tostring( n )
+end
+
+local function CompactTooltip( text, city, orderID, itemID )
+	local statLabels = { L"TXT_KEY_PEDIA_MOVEMENT_LABEL", L"TXT_KEY_PEDIA_COMBAT_LABEL", L"TXT_KEY_PEDIA_RANGEDCOMBAT_LABEL" }
+	local hiddenLabels = { L"TXT_KEY_PEDIA_COST_LABEL", L"TXT_KEY_PEDIA_OBSOLETE_TECH_LABEL",
+		L"TXT_KEY_PEDIA_PREREQ_TECH_LABEL", L"TXT_KEY_COMMAND_UPGRADE", L"TXT_KEY_GOLD_UPGRADE_UNITS_HEADING3_TITLE" }
+	local function startsWith( line, label )
+		return line:sub( 1, #label ) == label
+	end
+	local lines, stats = {}, {}
+
+	-- split off the pre-written description so it can be spaced on its own
+	local infoTable = ( orderID == OrderTypes.ORDER_TRAIN and GameInfo.Units )
+		or ( orderID == OrderTypes.ORDER_CONSTRUCT and GameInfo.Buildings ) or GameInfo.Projects
+	local info = infoTable[ itemID ]
+	local description = info.Help and L( info.Help ) or ""
+	if description ~= "" and text:sub( -#description ) == description then
+		text = text:sub( 1, -#description - 1 ):gsub( "%[NEWLINE%]$", "" )
+	else
+		description = ""
+	end
+	for line in ( text .. "[NEWLINE]" ):gmatch( "(.-)%[NEWLINE%]" ) do
+		local keep = not line:find( "^%s*%-%-%-[%-%s]*$" )
+		for _, label in ipairs( hiddenLabels ) do
+			if startsWith( line, label ) then keep = false end
+		end
+		for i, label in ipairs( statLabels ) do
+			if startsWith( line, label ) then
+				stats[i] = line:sub( #label + 1 ):gsub( "^%s+", "" ):gsub( "%s+%[ICON", "[ICON" )
+				keep = false
+			end
+		end
+		if keep then table.insert( lines, line ) end
+	end
+
+	-- no unit type after the name
+	local combatClass = orderID == OrderTypes.ORDER_TRAIN and info.CombatClass and GameInfo.UnitCombatInfos[ info.CombatClass ]
+	if combatClass and lines[1] then
+		local tag = " (" .. L( combatClass.Description ) .. ")"
+		local first, last = lines[1]:find( tag, 1, true )
+		if first then
+			lines[1] = lines[1]:sub( 1, first - 1 ) .. lines[1]:sub( last + 1 )
+		end
+	end
+
+	-- costs next to the name
+	local production, gold, faith = 0, 0, 0
+	if orderID == OrderTypes.ORDER_TRAIN then
+		if not GameInfo.Units[ itemID ].PurchaseOnly then
+			production = city:GetUnitProductionNeeded( itemID )
+		end
+		gold = city:GetUnitPurchaseCost( itemID )
+		faith = city.GetUnitFaithPurchaseCost and city:GetUnitFaithPurchaseCost( itemID, true ) or 0
+	elseif orderID == OrderTypes.ORDER_CONSTRUCT then
+		production = city:GetBuildingProductionNeeded( itemID )
+		gold = city:GetBuildingPurchaseCost( itemID )
+		faith = city.GetBuildingFaithPurchaseCost and city:GetBuildingFaithPurchaseCost( itemID, true ) or 0
+	elseif orderID == OrderTypes.ORDER_CREATE then
+		production = city:GetProjectProductionNeeded( itemID )
+	end
+	if lines[1] then
+		if production > 1 then lines[1] = lines[1] .. "  " .. production .. "[ICON_PRODUCTION]" end
+		if gold > 0 then lines[1] = lines[1] .. "  " .. ShortNumber( gold ) .. "[ICON_GOLD]" end
+		if faith > 0 then lines[1] = lines[1] .. "  " .. ShortNumber( faith ) .. "[ICON_PEACE]" end
+	end
+
+	local statLine = {}
+	for i = 1, #statLabels do
+		if stats[i] then table.insert( statLine, stats[i] ) end
+	end
+	if #statLine > 0 then
+		table.insert( lines, 2, table.concat( statLine, "  " ) )
+	end
+	-- under the stats: maintenance, then all resource requirements on one line, then the promotions
+	if orderID == OrderTypes.ORDER_TRAIN then
+		local position = #statLine > 0 and 3 or 2
+		local label = L"TXT_KEY_PEDIA_MAINT_LABEL"
+		for i, line in ipairs( lines ) do
+			local plain = line:gsub( "^%[ICON_BULLET%]", "" )
+			if startsWith( plain, label ) then
+				table.remove( lines, i )
+				table.insert( lines, position, plain )
+				position = position + 1
+				break
+			end
+		end
+
+		local resources = {}
+		for resource in GameInfo.Resources() do
+			local required = Game.GetNumResourceRequiredForUnit( itemID, resource.ID )
+			if required ~= 0 then
+				local name = L( resource.Description ) .. ":"
+				for i = #lines, 1, -1 do
+					if startsWith( lines[i], name ) then table.remove( lines, i ) end
+				end
+				table.insert( resources, required .. ( resource.IconString or "???" ) )
+			end
+		end
+		if #resources > 0 then
+			table.insert( lines, position, "Resources: " .. table.concat( resources, "  " ) )
+		end
+	end
+
+	-- one blank line before the description, none inside it
+	if description ~= "" then
+		table.insert( lines, "" )
+		for line in ( description .. "[NEWLINE]" ):gmatch( "(.-)%[NEWLINE%]" ) do
+			if not line:find( "^%s*$" ) then table.insert( lines, line ) end
+		end
+	end
+	return table.concat( lines, "[NEWLINE]" )
+end
+
 local function OrderItemTooltip( city, isDisabled, purchaseYieldID, orderID, itemID, _, isRepeat )
 	local itemInfo, strToolTip, strDisabledInfo, portraitOffset, portraitAtlas, isRealRepeat
 	if city then
@@ -691,6 +852,9 @@ local function OrderItemTooltip( city, isDisabled, purchaseYieldID, orderID, ite
 		else
 			strToolTip = L"TXT_KEY_PRODUCTION_NO_PRODUCTION"
 		end
+		if strToolTip and ( orderID == OrderTypes.ORDER_TRAIN or orderID == OrderTypes.ORDER_CONSTRUCT or orderID == OrderTypes.ORDER_CREATE ) then
+			strToolTip = CompactTooltip( strToolTip, city, orderID, itemID )
+		end
 		if strToolTip then
 			if isRealRepeat then
 				strToolTip = "[ICON_TURNS_REMAINING]" .. strToolTip
@@ -702,8 +866,6 @@ local function OrderItemTooltip( city, isDisabled, purchaseYieldID, orderID, ite
 				if not isDisabled then
 					strToolTip = "[COLOR_YELLOW]" .. L"TXT_KEY_CITYVIEW_PURCHASE_TT" .. "[ENDCOLOR][NEWLINE][NEWLINE]" .. strToolTip
 				end
-			elseif isDisabled then
-				strToolTip = "[COLOR_YIELD_FOOD]" .. L"TXT_KEY_CITYVIEW_QUEUE_PROD_TT" .. "[ENDCOLOR][NEWLINE][NEWLINE]" .. strToolTip
 			end
 		end
 		local item = itemInfo and itemID and itemInfo[ itemID ]
@@ -1585,9 +1747,13 @@ local g_SelectionListCallBacks = {
 				end
 				-- Game.CityPushOrder( city, orderID, itemID, repeatBuild, replaceQueue, bottomOfQueue )
 				-- Shift -> bottomOfQueue = false -> front of the queue
-				-- Automated city -> front too, except processes (they never finish, so would block the queue)
-				local toFront = UI.ShiftKeyDown() or ( orderID ~= OrderTypes.ORDER_MAINTAIN and IsCityAutomated( city ) )
-				Game.CityPushOrder( city, orderID, itemID, false, false, not toFront )
+				-- Automated city -> behind your earlier picks, ahead of everything else,
+				-- except processes (they never finish, so would block the queue)
+				if orderID ~= OrderTypes.ORDER_MAINTAIN and IsCityAutomated( city ) then
+					AutoFill.PushPick( city, orderID, itemID, UI.ShiftKeyDown() )
+				else
+					Game.CityPushOrder( city, orderID, itemID, false, false, not UI.ShiftKeyDown() )
+				end
 				local cityOwnerID, cityID = city:GetOwner(), city:GetID()
 				Events.SpecificCityInfoDirty( cityOwnerID, cityID, CityUpdateTypes.CITY_UPDATE_TYPE_BANNER )
 				Events.SpecificCityInfoDirty( cityOwnerID, cityID, CityUpdateTypes.CITY_UPDATE_TYPE_PRODUCTION )
@@ -1623,7 +1789,7 @@ local g_SelectionListCallBacks = {
 								if isCivilian then
 									Events.GameplayAlertMessage( "Insufficient gold to purchase " .. unitName )
 								else
-									Events.GameplayAlertMessage( "Only Unique Units can be purchased!" )
+									Events.GameplayAlertMessage( "Insufficient gold to purchase " .. unitName )
 								end
 								return
 							end
@@ -1763,6 +1929,10 @@ local function RemoveQueueItem( queuedItemNumber )
 		local queueLength = city:GetOrderQueueLength()
 		if queueLength > queuedItemNumber then
 			Game.SelectedCitiesGameNetMessage( GameMessageTypes.GAMEMESSAGE_POP_ORDER, queuedItemNumber )
+			local picks = AutoFill.picks
+			if picks.cityID == city:GetID() and queuedItemNumber < picks.count then
+				picks.count = picks.count - 1
+			end
 			-- AddNotification changes game state locally, so never do it in multiplayer
 			if queueLength < 2 and not Game.IsNetworkMultiPlayer() then
 				local strTooltip = L( "TXT_KEY_NOTIFICATION_NEW_CONSTRUCTION", city:GetNameKey() )
@@ -2407,6 +2577,8 @@ local function UpdateResourceDemanded( city )
 	else
 		Controls.ResourceDemandedBox:SetHide( true )
 	end
+	-- city status icons sit right under "Resource Demanded", or take its place when it is hidden
+	Controls.IconsStack:SetOffsetY( Controls.ResourceDemandedBox:IsHidden() and 50 or 0 )
 	Controls.IconsStack:CalculateSize()
 	Controls.IconsStack:ReprocessAnchoring()
 	Controls.NotificationStack:CalculateSize()
@@ -2443,6 +2615,37 @@ local function UpdateTaskButton( city, cityID, cityOwner, isActivePlayerCity )
 	button:SetToolTipString( buttonToolTip or "" )
 	button:SetDisabled( not taskID )
 	button:SetHide( not buttonLabel )
+
+	-- Puppet button: our own, normal (not viewing mode), non-capital city that isn't being razed.
+	-- Civs that can't annex are excluded, as they could never take the city back.
+	local puppetButton = Controls.PuppetCityButton
+	if puppetButton then
+		local canPuppet = isActivePlayerCity and not g_isViewingMode
+			and not city:IsRazing() and not city:IsCapital()
+			and not ( bnw_mode and cityOwner:MayNotAnnex() )
+		puppetButton:SetVoids( cityID, canPuppet and TaskTypes.TASK_CREATE_PUPPET or -1 )
+		puppetButton:SetToolTipString( "Make this city a puppet.[NEWLINE]Puppeted cities have reduced [ICON_STABILITY] corruption." )
+		puppetButton:SetHide( not canPuppet )
+	end
+
+	local liberateButton = Controls.LiberateCityButton
+	if liberateButton then
+		local originalID = city:GetOriginalOwner()
+		local original = Players[ originalID ]
+		local canLiberate = isActivePlayerCity and original
+			and original:GetTeam() ~= cityOwner:GetTeam() and not original:IsBarbarian()
+			and not ( original:IsAlive() and Teams[ cityOwner:GetTeam() ]:IsAtWar( original:GetTeam() ) )
+			and not city:IsRazing() and not city:IsCapital() and cityOwner:GetNumCities() > 1
+			and not UI.IsPopupTypeOpen( ButtonPopupTypes.BUTTONPOPUP_CITY_CAPTURED )
+			and not ( Game.IsNetworkMultiPlayer() and not cityOwner:IsTurnActive() )
+		liberateButton:SetVoids( cityID, canLiberate and originalID or -1 )
+		liberateButton:SetHide( not canLiberate )
+		if canLiberate then
+			liberateButton:SetToolTipString( "Liberate this city.[NEWLINE]Returns it to " .. L( original:GetCivilizationShortDescriptionKey() ) .. "." )
+			-- sit beside the puppet button, or take its place when that one is hidden
+			liberateButton:SetOffsetX( ( puppetButton and not puppetButton:IsHidden() ) and 104 or 10 )
+		end
+	end
 end
 
 local function UpdateYields( city )
@@ -2696,6 +2899,14 @@ local g_callBacks = {
 			if city and taskID and taskID >= 0
 				and city:GetID() == cityID and city:GetOwner() == g_activePlayerID
 			then
+				-- annex in one click, no confirmation
+				if taskID == TaskTypes.TASK_ANNEX_PUPPET then
+					if city:IsPuppet() then
+						Network.SendDoTask( cityID, taskID, -1, -1, false )
+						Network.SendUpdateCityCitizens( cityID )
+					end
+					return
+				end
 				return Events.SerialEventGameMessagePopup{
 					Type = ButtonPopupTypes.BUTTONPOPUP_CONFIRM_CITY_TASK,
 					Data1 = cityID,
@@ -2743,6 +2954,30 @@ local g_callBacks = {
 	CityNameTitleBarLabel = { [Mouse.eRClick] = RenameCity },
 }
 g_callBacks.NoAutoSpecialistCheckbox2 = g_callBacks.NoAutoSpecialistCheckbox
+-- no confirmation: one click puppets the city (networked, so multiplayer safe)
+g_callBacks.PuppetCityButton = {
+	[Mouse.eLClick] = function( cityID, taskID )
+		local city = GetSelectedModifiableCity()	-- our turn, our own city, not viewing mode
+		if city and taskID == TaskTypes.TASK_CREATE_PUPPET and city:GetID() == cityID
+			and not city:IsPuppet() and not city:IsRazing() and not city:IsCapital()
+		then
+			Network.SendDoTask( cityID, taskID, -1, -1, false )
+			return Network.SendUpdateCityCitizens( cityID )
+		end
+	end,
+}
+
+g_callBacks.LiberateCityButton = {
+	[Mouse.eLClick] = function( cityID, originalID )
+		local city = GetSelectedCity()
+		if city and originalID >= 0 and city:GetID() == cityID and city:GetOwner() == g_activePlayerID
+			and city:GetOriginalOwner() == originalID and not city:IsRazing()
+		then
+			Network.SendLiberateMinor( originalID, cityID )	-- used for major civs too
+			return ExitCityScreen()
+		end
+	end,
+}
 
 AutoFill.BuildRows()
 
@@ -2760,6 +2995,31 @@ for _, name in ipairs{ "BuildingsButton", "BuildingGrid", "UnitButton", "UnitGri
 end
 
 SetupCallbacks( Controls, g_toolTips, "EUI_CityViewLeftTooltip", g_callBacks )
+
+-- Liberate button icon
+do
+	local row = GameInfo.Technologies[ LIBERATE_BUTTON_ICON ] or GameInfo.Units[ LIBERATE_BUTTON_ICON ]
+		or GameInfo.Technologies.TECH_PHILOSOPHY
+	for _, name in ipairs{ "LiberateCityShadow2", "LiberateCityShadow1", "LiberateCityIcon", "LiberateCityHighlight" } do
+		if row and Controls[ name ] then
+			IconHookup( row.PortraitIndex, 80, row.IconAtlas, Controls[ name ] )
+		end
+	end
+end
+
+-- Puppet button icon; the two shadows are the same icon tinted black in the XML
+do
+	local row = GameInfo.Technologies[ PUPPET_BUTTON_ICON ] or GameInfo.Units[ PUPPET_BUTTON_ICON ]
+	if not row then
+		print( "Puppet button: unknown tech or unit", PUPPET_BUTTON_ICON )
+		row = GameInfo.Technologies.TECH_IRON_WORKING
+	end
+	for _, name in ipairs{ "PuppetCityShadow2", "PuppetCityShadow1", "PuppetCityIcon", "PuppetCityHighlight" } do
+		if row and Controls[ name ] then
+			IconHookup( row.PortraitIndex, 80, row.IconAtlas, Controls[ name ] )
+		end
+	end
+end
 
 Controls.BuyPlotCheckBox:RegisterCheckHandler( function( isChecked )
 	g_BuyPlotMode = isChecked
