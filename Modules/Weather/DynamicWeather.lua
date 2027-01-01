@@ -4,14 +4,14 @@
 include("FLuaVector")
 
 ---------------- settings (must match for all players) ----------------
-local PLOTS_PER_SYSTEM = 350  -- 350 higher = fewer cloud groups (try 250 to 600)
+local PLOTS_PER_SYSTEM = 300  -- 350 higher = fewer cloud groups (try 250 to 600)
 local MIN_LIFETIME = 10        -- shortest life of a cloud group, in turns
 local MAX_LIFETIME = 16       -- longest life (not below MIN_LIFETIME)
 local TURNS_PER_MOVE = 3      -- turns a group stays put before moving (1 or more)
 local TILES_PER_MOVE = 0      -- tiles a group travels each time it moves (0 = never moves)
 local SPAWN_GAP = 6           -- clear tiles between a new group and any other (0 = may overlap)
 local EDGE_MARGIN = 6         -- rows kept cloud-free at the north and south edges (0 = none)
-local LAND_PERCENT = 50       -- share of groups that start over land (0 to 100)
+local LAND_PERCENT = 30       -- share of groups that start over land (0 to 100)
 local FOG_GAP = 2             -- no clouds within this many tiles of fog (0 = off, up to 8)
 local FOG_INCLUDES_SEEN = false -- false: only unexplored tiles count as fog
                               -- true: explored tiles out of sight count too
@@ -21,7 +21,7 @@ local SCATTER = 0.35          -- how far puffs stray from centre, in tiles (0 to
 local HEIGHT_VARY = 0.15       -- random extra height, in tiles (0 to 1)
 local PUFF_HEIGHT = 1.5       -- base height above ground, in tiles (0 to 5)
 local DRAW_ON_ALL_TILES = true -- test: also cities, improvements, resources, mountains
-local MIN_SIZE = 4            -- smallest group, in tiles (1 or more)
+local MIN_SIZE = 3            -- smallest group, in tiles (1 or more)
 local MAX_SIZE = 8           -- largest group, in tiles (not below MIN_SIZE)
 local FADE_TURNS = 0          -- turns to grow at birth and shrink at the end (0 = off)
 local START_SIZE = 2          -- tiles on the first and last turn (1 or more)
