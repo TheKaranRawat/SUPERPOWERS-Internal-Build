@@ -7,7 +7,8 @@
 LeaderComments = {}
 
 local MAX_BUBBLES  = 3   -- most leaders talking at once
-local SHOW_SECONDS = 10  -- total time on screen, fades included
+local SHOW_SECONDS = 10  -- time on screen for each remark, fades included
+local STAGGER      = 2.5 -- seconds between one leader speaking and the next
 local FADE_IN      = 0.8 -- seconds
 local FADE_OUT     = 1.2 -- seconds
 local IDLE_EVERY   = 4   -- with no news, a leader remarks on relations once in this many turns
@@ -270,9 +271,21 @@ local g_rows             -- playerID -> ribbon instance
 local g_strikes = {}     -- attacker's playerID for each nuclear detonation, oldest first
 local g_memory = {}      -- viewer playerID -> last snapshot
 local g_shown = {}       -- bubbles currently open
-local g_age = 0          -- seconds the open bubbles have been showing
+local g_age = 0          -- seconds since the first of the open bubbles began
+local g_start, g_end = {}, {} -- row -> when its remark begins and ends, on g_age's clock
 local g_history = {}     -- viewer -> leader -> remark type -> { turn, count }
 local g_luxuries         -- list of { id, name }, filled on first use
+local g_diploPending     -- a deal or diplo popup arrived since our last turn ended
+
+-- notifications that pop up across the top of the ribbon
+local DIPLO_NOTIFICATIONS = {}
+for _, name in ipairs{ "PLAYER_DEAL", "PLAYER_DEAL_RECEIVED", "PLAYER_DEAL_RESOLVED", "DIPLOMACY_DECLARATION",
+		"DEAL_EXPIRED_GPT", "DEAL_EXPIRED_RESOURCE", "DEAL_EXPIRED_OPEN_BORDERS", "DEAL_EXPIRED_DEFENSIVE_PACT",
+		"DEAL_EXPIRED_RESEARCH_AGREEMENT", "DEAL_EXPIRED_TRADE_AGREEMENT", "DENUNCIATION_EXPIRED",
+		"EXPANSION_PROMISE_EXPIRED", "BORDER_PROMISE_EXPIRED" } do
+	local id = NotificationTypes[ "NOTIFICATION_" .. name ]
+	if id then DIPLO_NOTIFICATIONS[ id ] = true end
+end
 
 --======================= SNAPSHOT ========================
 -- Calls a method only if this game version has it
@@ -636,26 +649,27 @@ local function Hide()
 end
 
 -- 0 = invisible, 1 = fully shown
-local function Level()
-	return math.max( 0, math.min( 1, g_age / FADE_IN, ( SHOW_SECONDS - g_age ) / FADE_OUT ) )
-end
-
-local function SetFade( level )
-	local alpha = level * level * ( 3 - 2 * level ) -- ease in and out
-	for _, row in ipairs( g_shown ) do row.CommentText:SetAlpha( alpha ) end
+local function Level( row )
+	return math.max( 0, math.min( 1, ( g_age - g_start[ row ] ) / FADE_IN, ( g_end[ row ] - g_age ) / FADE_OUT ) )
 end
 
 local function OnUpdate( delta )
 	-- capped so a turn-start stutter does not skip the fade
 	g_age = g_age + math.min( delta, 0.1 )
-	if g_age >= SHOW_SECONDS then return Hide() end
-	SetFade( Level() )
+	local busy = false
+	for _, row in ipairs( g_shown ) do
+		local level = Level( row )
+		row.CommentText:SetAlpha( level * level * ( 3 - 2 * level ) ) -- ease in and out
+		if g_age < g_end[ row ] then busy = true end
+	end
+	if not busy then Hide() end
 end
 
--- jumps to the fade-out, starting from the current opacity
+-- fades out what is visible from its current opacity and drops what is still waiting
 local function FadeOut()
-	if #g_shown == 0 then return end
-	g_age = math.max( g_age, SHOW_SECONDS - Level() * FADE_OUT )
+	for _, row in ipairs( g_shown ) do
+		g_end[ row ] = math.min( g_end[ row ], g_age + Level( row ) * FADE_OUT )
+	end
 end
 
 local function Show( row, text )
@@ -666,7 +680,33 @@ local function Show( row, text )
 	row.CommentText:ReprocessAnchoring()
 	row.Comment:ReprocessAnchoring()
 	row.CommentText:SetAlpha( 0 )
+	g_start[ row ] = #g_shown * STAGGER
+	g_end[ row ] = g_start[ row ] + SHOW_SECONDS
 	g_shown[ #g_shown + 1 ] = row
+end
+
+-- true if something diplomatic happened since our last turn, which is
+-- when a world event banner slides in across the top of the ribbon
+local function DiploNews( new, old )
+	if not old then return false end
+	for _, id in ipairs( new.ids ) do
+		local c, o = new.civs[ id ], old.civs[ id ]
+		if not o -- first meeting
+			or c.war ~= o.war or c.friend ~= o.friend or c.pact ~= o.pact
+			or c.denounce ~= o.denounce or c.weDenounce ~= o.weDenounce
+			or NewKey( new.ids, c.wars, o.wars ) or NewKey( new.ids, o.wars, c.wars )
+			or NewKey( new.ids, c.friends, o.friends )
+			or NewKey( new.ids, c.denounces, o.denounces ) then
+			return true
+		end
+	end
+	return false
+end
+
+-- the ribbon row labelled #1 (ranked in ActionInfoPanel.lua)
+local function IsTopRow( row )
+	local text = row.Score and row.Score:GetText()
+	return text ~= nil and text:find( "#1[ENDCOLOR]", 1, true ) ~= nil
 end
 
 local function Speak()
@@ -686,10 +726,12 @@ local function Speak()
 	-- "ourCityNew" and "ourCityNewF" count as the same type
 	local function Kind( tag ) return ( tag:gsub( "F$", "" ) ) end
 
+	local muteTop = g_diploPending or DiploNews( new, old )
+
 	local list = {}
 	for _, id in ipairs( new.ids ) do
 		local row = g_rows[ id ]
-		if row and row.Comment and not new.civs[ id ].human then
+		if row and row.Comment and not new.civs[ id ].human and not ( muteTop and IsTopRow( row ) ) then
 			history[ id ] = history[ id ] or {}
 			local offers = {}
 			for _, offer in ipairs( Pick( id, new, old ) ) do
@@ -750,6 +792,36 @@ local function Speak()
 	end
 end
 
+-- closes only the #1 bubble, if it is already up
+local function HideTop()
+	for i = #g_shown, 1, -1 do
+		local row = g_shown[ i ]
+		if IsTopRow( row ) then
+			if #g_shown == 1 then return Hide() end
+			row.Comment:SetHide( true )
+			table.remove( g_shown, i )
+		end
+	end
+end
+
+-- a deal or diplo popup may arrive before or after the leaders speak
+local function OnNotification( Id, type )
+	if DIPLO_NOTIFICATIONS[ type ] then
+		g_diploPending = true
+		HideTop()
+	end
+end
+
+local function OnLeaderMessage()
+	g_diploPending = true
+	Hide()
+end
+
+local function OnTurnEnd()
+	g_diploPending = false
+	FadeOut()
+end
+
 -- a Lua error here must not break the ribbon
 local function SafeSpeak()
 	local ok, err = pcall( Speak )
@@ -764,9 +836,10 @@ end
 function LeaderComments.Start( rows )
 	g_rows = rows
 	Events.ActivePlayerTurnStart.Add( SafeSpeak )
-	Events.ActivePlayerTurnEnd.Add( FadeOut )
+	Events.ActivePlayerTurnEnd.Add( OnTurnEnd )
+	Events.NotificationAdded.Add( OnNotification )
 	Events.GameplaySetActivePlayer.Add( Hide )
-	Events.AILeaderMessage.Add( Hide )
+	Events.AILeaderMessage.Add( OnLeaderMessage )
 	GameEvents.NuclearDetonation.Add( OnNuke )
 	SafeSpeak()
 end
