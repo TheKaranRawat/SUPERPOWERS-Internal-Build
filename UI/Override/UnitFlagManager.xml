@@ -39,6 +39,9 @@
                 <!-- Drop shadow: single pre-rendered radial gradient (replaces 76 Box controls) -->
                 <Image ID="FlagDropShadow" Anchor="C,C" Offset="3,4" Size="96,96" Texture="UnitFlagDropShadow.dds" />
 
+                <!-- Group halo behind the flag (shown and coloured from Lua) -->
+                <Image ID="GroupGlow" Anchor="C,C" Size="96,96" Texture="GroupGlow.dds" Hidden="1" />
+
                 <!-- Cargo Button for Carriers smallbutton BaseButton ListItem -->
                 <Grid ID="CargoBG" BranchAlpha="1.2" Anchor="L,C" Offset="0,0" Size="45,25" Style="Grid9FrameTurns">
                     

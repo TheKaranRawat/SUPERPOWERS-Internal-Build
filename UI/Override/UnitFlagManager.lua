@@ -581,6 +581,24 @@ local function UpdateGroupNumber( flag )
 	flag.GroupNumber:SetHide( not slot )
 end
 
+-- Faint glow from GroupMove on the selected group's flags, own units only
+local g_GlowPlayerID = -1
+local g_GlowUnits = {}	-- unitID -> true
+local g_GlowColor
+
+local function UpdateGroupGlow( flag )
+	local glow = flag.m_PlayerID == g_activePlayerID
+		and g_GlowPlayerID == g_activePlayerID
+		and g_GlowUnits[ flag.m_UnitID ] or false
+	if flag.m_Glow == glow then return end
+	flag.m_Glow = glow
+
+	if glow then
+		flag.GroupGlow:SetColor( g_GlowColor )
+	end
+	flag.GroupGlow:SetHide( not glow )
+end
+
 -- All badges share one unit lookup
 local function UpdateBadges( flag )
 	local unit = GetFlagUnit( flag )
@@ -588,6 +606,7 @@ local function UpdateBadges( flag )
 	UpdateLevelIcon( flag, unit )
 	UpdateCloudIcon( flag, unit )
 	UpdateGroupNumber( flag )
+	UpdateGroupGlow( flag )
 end
 
 --==========================================================
@@ -1329,6 +1348,7 @@ local function CreateNewFlag( playerID, unitID, isSelected, isHiddenByFog, isInv
 		flag.m_Status = nil
 		flag.m_Level = nil
 		flag.m_Group = nil
+		flag.m_Glow = nil
 		flag.m_Cloud = nil
 		flag.m_Alpha = nil
 		flag.m_OffX = nil
@@ -1830,6 +1850,20 @@ LuaEvents.GroupMove_GroupsChanged.Add( function( playerID, slots )
 	end
 end)
 
+LuaEvents.GroupMove_FlagGlow.Add( function( playerID, unitIDs, color )
+	local previousID = g_GlowPlayerID
+	g_GlowPlayerID, g_GlowUnits = playerID, unitIDs
+	g_GlowColor = Color( color[1], color[2], color[3], color[4] )
+	for _, flag in pairs( g_UnitFlags[ playerID ] or {} ) do
+		UpdateGroupGlow( flag )
+	end
+	if previousID ~= playerID then	-- hotseat: clear the last player's glow
+		for _, flag in pairs( g_UnitFlags[ previousID ] or {} ) do
+			UpdateGroupGlow( flag )
+		end
+	end
+end)
+
 --==========================================================
 -- Shutdown & Hotload Cleanup
 --==========================================================
@@ -1863,3 +1897,4 @@ if ContextPtr:IsHotLoad() then
 end
 -- in case GroupMove loaded first
 LuaEvents.GroupMove_GroupsRequest()
+LuaEvents.GroupMove_FlagGlowRequest()
