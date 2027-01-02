@@ -120,26 +120,41 @@ end
 
 ----------------------------------------------------------
 ----------------------------------------------------------
+local function SelectWithoutPan(plot)
+    local me = Game.GetActivePlayer()
+    local sel = UI.GetHeadSelectedUnit()
+    local first, nextUnit, takeNext
+    for i = 0, plot:GetNumUnits() - 1 do
+        local u = plot:GetUnit(i)
+        if u:GetOwner() == me and not u:IsCargo() then
+            first = first or u
+            if takeNext then nextUnit = u break end
+            takeNext = sel ~= nil and sel:GetID() == u:GetID()
+        end
+    end
+    local pick = nextUnit or first
+    if pick then UI.SelectUnit(pick) end
+    return pick ~= nil
+end
+
 function ClickSelect( wParam, lParam )
 
-	-- Give the strategic view a chance to process the click first
-	if InStrategicView() then
-		if ProcessStrategicViewMouseClick() then
-			return true;
-		end
-	end
-	local plot = Map.GetPlot( UI.GetMouseOverHex() );
-	if plot then
-		local bShift = UIManager:GetShift();
-		local bAlt = UIManager:GetAlt();
-		local bCtrl = UIManager:GetControl();
-		UI.LocationSelect(plot, bCtrl, bAlt, bShift);
-	end
-	return true;
+    -- Give the strategic view a chance to process the click first
+    if InStrategicView() then
+        if ProcessStrategicViewMouseClick() then
+            return true;
+        end
+    end
+    local plot = Map.GetPlot( UI.GetMouseOverHex() );
+    print("ClickSelect fired", plot and plot:GetX(), plot and plot:GetY());
+    if plot then
+        SelectWithoutPan(plot);
+    end
+    return true;
 end
 InterfaceModeMessageHandler[InterfaceModeTypes.INTERFACEMODE_SELECTION][MouseEvents.LButtonUp] = ClickSelect;
 if (UI.IsTouchScreenEnabled()) then
-	InterfaceModeMessageHandler[InterfaceModeTypes.INTERFACEMODE_SELECTION][MouseEvents.PointerUp] = ClickSelect;
+    InterfaceModeMessageHandler[InterfaceModeTypes.INTERFACEMODE_SELECTION][MouseEvents.PointerUp] = ClickSelect;
 end
 
 
