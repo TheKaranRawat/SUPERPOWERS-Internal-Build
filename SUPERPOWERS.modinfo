@@ -2621,6 +2621,7 @@
     <File md5="11605EAA4B31C9D9A806E1ECE160012E" import="0">Modules/AutoCityFire/AutoCityFire.xml</File>
     <File md5="FF8E143C7361F4318E7DFC12E2EF1472" import="0">Modules/GroupMove/GroupMove.lua</File>
     <File md5="3657A494D562AD56BFA36B25A2D498C7" import="0">Modules/GroupMove/GroupMove.xml</File>
+    <File md5="3657A494D562AD56BFA36B25A2D498C7" import="1">Modules/GroupMove/GroupGlow.dds</File>
     <File md5="FBFA6AF15C3DB82EBB8D624C0FF7B6FE" import="0">Modules/UnitAutoNaming/UnitAutoNaming.lua</File>
     <File md5="D34C0984C5DADB1EC33F75FD61EA3EDA" import="0">Modules/DisableCSUnits/DisableCSUnits.lua</File>
     <File md5="AD5B3919E99D6BCD9B3D3799234CB3A1" import="1">Modules/WarTracker/WarTrackerGlow.dds</File>
