@@ -59,7 +59,7 @@
       <GridButton ID="CreateFormation" Anchor="C,B" Offset="0,26" Size="220,32" Style="BaseButton">
         <Label Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="Create Formation"/>
       </GridButton>
-      <Button Anchor="L,T" Offset="20,11" Size="32,32" Texture="HelpButton_32.dds" StateOffsetIncrement="0,0" ToolTip="Hold Ctrl+LMB and drag to select units[NEWLINE]Press Ctrl+Number (Ctrl+1 for example) to assign it to a group[NEWLINE]Groups can be selected by pressing the number[NEWLINE]Selected groups will move together as a formation"/>
+      <Button Anchor="L,T" Offset="20,11" Size="32,32" Texture="HelpButton_32.dds" StateOffsetIncrement="0,0" ToolTip="Double click and drag to select units[NEWLINE]Press a number(1,2,3,4) twice to add/create a group[NEWLINE]Groups can be selected by pressing that number[NEWLINE]Selected groups will move together as a formation"/>
       <Button ID="FormationClose" Anchor="R,T" Offset="20,15" Size="24,24" ToolTip="Close">
         <Label Anchor="C,C" Font="Worldstar20" FontStyle="Stroke" Color0="225,55,45,255" Color1="0,0,0,255" String="X"/>
       </Button>

@@ -1,4 +1,4 @@
--- GroupMove.lua : Ctrl+drag or Alt+drag box-select, right-click group dispatch,
+-- GroupMove.lua : Ctrl+drag, Alt+drag or double-click-drag box-select, right-click group dispatch,
 -- hex highlight, alert-on-arrival and optional control groups.
 --
 -- MULTIPLAYER SAFETY
@@ -80,6 +80,11 @@ local BADGE_NAME_CAPS  = true  -- group name on the unit panel in capitals (fals
 local SIDE_BUTTON      = 0     -- mouse side button that deselects a group: 0 = either, 1 = XBUTTON1, 2 = XBUTTON2
 local KEY_1            = 49    -- virtual-key code for '1'
 local DRAG_THRESHOLD   = 6     -- pixels before a press becomes a drag
+local DOUBLE_CLICK_DRAG = true -- double left click and hold the second click, then drag = box select
+local DOUBLE_CLICK_TIME = 0.4  -- seconds allowed between the first release and the second press
+local DOUBLE_CLICK_SLOP = 10   -- pixels the second press may be from the first
+local ASSIGN_PRESS_TIME = 0.1  -- seconds to wait for a second press: one press selects, two assign
+local ASSIGN_MIN_UNITS  = 1    -- units needed for a double press to assign
 local MILITARY_ONLY    = true  -- box-select skips workers, settlers, etc. (not Great Generals/Admirals)
 local REQUIRE_BOTH     = false -- false: Ctrl OR Alt alone starts a box select
                                -- true: both must be held together
@@ -113,15 +118,20 @@ local PREVIEW          = true  -- show where the group would end up under the mo
 local PREVIEW_MODE     = "always"  -- "always": whenever a group is selected
                                    -- "hold": only while the right mouse button is held
 local PREVIEW_COLOR    = { 0.5, 0.8, 1.0, 1.0 }   -- r, g, b, a (0 to 1)
-local HIGHLIGHT        = true  -- light up the hex under every unit in the group
+local HIGHLIGHT        = true   -- master switch for all hex highlights (preview, destination, group)
+local GROUP_HIGHLIGHT  = true   -- light up the hex under every unit in the selected group
 local HL_COLOR         = { 1.0, 0.9, 0.5, 1.0 }   -- r, g, b, a (0 to 1)
 local HL_STYLE         = nil   -- optional highlight style name passed to the game
-local SHOW_GROUPMATES  = true  -- selecting one unit of a group faintly lights the tiles of the others
+local SHOW_GROUPMATES  = false -- selecting one unit of a group faintly lights the tiles of the others
                                -- (needs HIGHLIGHT)
 local GROUPMATE_COLOR  = { 1.0, 0.8, 0.25, 0.35 }  -- r, g, b, a (0 to 1); lower a (or r, g, b) for fainter
-local SHOW_DEST        = true  -- selecting a single unit that is on a group trip lights its destination hex
+local FLAG_GLOW        = true  -- selecting a group unit puts a faint glow on the group's unit flags
+                               -- (works with or without HIGHLIGHT)
+local FLAG_GLOW_COLOR  = { 1.0, 0.92, 0.65, 1.0 }  -- r, g, b, a (0 to 1); lower a for fainter
+local SHOW_DEST        = true  -- selecting a unit on a trip lights the destinations of all units sent with it
                                -- (needs HIGHLIGHT)
-local DEST_COLOR       = { 0.4, 1.0, 0.4, 1.0 }   -- r, g, b, a (0 to 1)
+local DEST_COLOR       = { 0.22, 0.55, 0.22, 0.55 }  -- other units' destinations; lower values for fainter
+local DEST_OWN_COLOR   = { 0.45, 1.0, 0.45, 0.8 }    -- where the selected unit itself is heading
 local DEBUG            = true  -- writes key events to Lua.log
 local DEBUG_VERBOSE    = false -- also logs routine events (can be noisy)
 
@@ -177,6 +187,7 @@ local MSG_RDOWN = MouseEvents.RButtonDown
 local MSG_RUP   = MouseEvents.RButtonUp
 local MSG_MOVE  = MouseEvents.MouseMove
 local MSG_KEY   = KeyEvents.KeyDown
+local MSG_LDBL  = 515          -- WM_LBUTTONDBLCLK (some setups send this as the second press)
 local MSG_XDOWN = 523          -- WM_XBUTTONDOWN (mouse side buttons)
 
 ----------------------------------------------------------------
@@ -243,6 +254,10 @@ local startHexX, startHexY     -- hex under cursor at mouse-down (fallback)
 
 local clickTracking = false    -- plain left press that may become a cancel-click
 local clickX, clickY = 0, 0    -- screen position of that press
+
+local pressX, pressY           -- where the last plain left press started
+local lastClickTime            -- when the last plain left click (not a drag) ended
+local doubleBox = false        -- the current box was started by a double click
 
 local rDown = false            -- right button currently held
 local rStartX, rStartY = 0, 0  -- screen position at right mouse-down
@@ -358,7 +373,7 @@ local function RefreshHighlights(force)
     local s = GetState(pid)
 
     local want, wantCount = {}, 0
-    if CountSet(s.selected, 2) >= 2 then
+    if GROUP_HIGHLIGHT and CountSet(s.selected, 2) >= 2 then
         local player = Players[pid]
         for id in pairs(s.selected) do
             local unit = player:GetUnitByID(id)
@@ -396,54 +411,59 @@ local function RefreshHighlights(force)
 end
 
 -- Destination highlight (visual only). When exactly one unit is selected and
--- it belongs to a dispatched trip, its destination hex is lit in DEST_COLOR.
--- Nothing is drawn for a unit that is not on a trip or has already arrived.
-local destLit = nil             -- { key = tile key, hex = hex position } while a destination is lit
-local destColor = nil
-
-local function ClearDestHighlight()
-    if not destLit then return end
-    SetHexHighlight(destLit.hex, false, destColor)
-    local lit = litHex[destLit.key]
-    if lit then SetHexHighlight(lit, true, hlColor) end    -- don't strip a group highlight
-    destLit = nil
-end
+-- it belongs to a dispatched trip, the destinations of every unit sent by the
+-- same move order that has not arrived yet are lit in DEST_COLOR.
+local destLit = {}              -- destLit[tile key] = { hex, color } currently lit
+local destColor, destOwnColor = nil, nil
 
 local function RefreshDestHighlight()
     if not SHOW_DEST or not CheckHighlight() then return end
     if not destColor then
         destColor = MakeVec4(DEST_COLOR[1], DEST_COLOR[2], DEST_COLOR[3], DEST_COLOR[4])
+        destOwnColor = MakeVec4(DEST_OWN_COLOR[1], DEST_OWN_COLOR[2], DEST_OWN_COLOR[3], DEST_OWN_COLOR[4])
     end
 
     local pid = Game.GetActivePlayer()
     local s = GetState(pid)
     local t = s.moveTrack
 
-    local wantX, wantY
-    if t and CountSet(s.selected, 2) == 1 then
-        local id = next(s.selected)
-        local d = t.dest[id]
-        if d and not t.gaveUp[id] then
-            local unit = Players[pid]:GetUnitByID(id)
-            if unit and not unit:IsDelayedDeath()
-               and not (unit:GetX() == d.x and unit:GetY() == d.y) then
-                wantX, wantY = d.x, d.y
+    local want = {}
+    -- ask the game which unit is selected: the script's own list misses picks
+    -- whose selection event arrives late or from a unit flag
+    local ok, head = pcall(UI.GetHeadSelectedUnit)
+    if not ok or not head or head:GetOwner() ~= pid then head = nil end
+    local wholeGroup = head and s.selected[head:GetID()] and CountSet(s.selected, 2) >= 2
+    if t and head and not wholeGroup then
+        local own = t.dest[head:GetID()]
+        if own then
+            for id, d in pairs(t.dest) do       -- drawing only, order is irrelevant
+                local unit = d.batch == own.batch and not t.gaveUp[id] and Players[pid]:GetUnitByID(id)
+                if unit and not unit:IsDelayedDeath()
+                   and not (unit:GetX() == d.x and unit:GetY() == d.y) then
+                    local key = d.x * 1024 + d.y
+                    -- the selected unit's colour wins on a shared tile
+                    local isOwn = id == head:GetID() or (want[key] and want[key].own)
+                    want[key] = { x = d.x, y = d.y, own = isOwn }
+                end
             end
         end
     end
 
-    if not wantX then
-        ClearDestHighlight()
-        return
+    for key, lit in pairs(destLit) do
+        local w = want[key]
+        if not w or lit.color ~= (w.own and destOwnColor or destColor) then
+            SetHexHighlight(lit.hex, false, lit.color)
+            if litHex[key] then SetHexHighlight(litHex[key], true, hlColor) end  -- don't strip a group highlight
+            destLit[key] = nil
+        end
     end
-
-    local key = wantX * 1024 + wantY
-    if destLit and destLit.key == key then return end
-    ClearDestHighlight()
-    local hex = MakeHex(wantX, wantY)
-    SetHexHighlight(hex, true, destColor)
-    destLit = { key = key, hex = hex }
-    if DEBUG_VERBOSE then Log("destination lit at " .. wantX .. "," .. wantY) end
+    for key, d in pairs(want) do
+        if not destLit[key] then
+            local lit = { hex = MakeHex(d.x, d.y), color = d.own and destOwnColor or destColor }
+            SetHexHighlight(lit.hex, true, lit.color)
+            destLit[key] = lit
+        end
+    end
 end
 
 ----------------------------------------------------------------
@@ -923,6 +943,7 @@ local function RestoreSnapshot()
     end)
     guard = false
     ResetMoveMode(true)
+    QueueRefresh(false)     -- the selection events above were ignored, so redraw
 end
 
 local function DropAllOrders()
@@ -937,7 +958,8 @@ local function SendOrder(player, e)
     end
     local plot
     if e.kind == "move" then
-        if unit:GetX() == e.x and unit:GetY() == e.y then
+        if unit:GetX() == e.x and unit:GetY() == e.y
+           and not (e.cancel and UnitOnMission(unit)) then   -- an old mission still needs cancelling
             queued[e.id] = nil
             return
         end
@@ -962,7 +984,8 @@ local function SendOrder(player, e)
                 if trip and trip.dest[e.id] then
                     trip.dest[e.id].x, trip.dest[e.id].y = e.x, e.y
                 end
-                if unit:GetX() == e.x and unit:GetY() == e.y then
+                if unit:GetX() == e.x and unit:GetY() == e.y
+                   and not (e.cancel and UnitOnMission(unit)) then
                     queued[e.id] = nil
                     return
                 end
@@ -998,7 +1021,16 @@ local function SendOrder(player, e)
             Game.SelectionListGameNetMessage(GameMessageTypes.GAMEMESSAGE_PUSH_MISSION,
                                              MissionTypes.MISSION_SLEEP, 0, 0, 0, false, false)
         else
-            Game.SelectionListMove(plot, e.alt, e.shift, e.ctrl)
+            -- drop the old mission first, so the unit can't carry on to the old tile
+            if e.cancel and wasOnMission and GameMessageTypes and CommandTypes
+               and Game.SelectionListGameNetMessage then
+                Game.SelectionListGameNetMessage(GameMessageTypes.GAMEMESSAGE_DO_COMMAND,
+                                                 CommandTypes.COMMAND_CANCEL, -1, -1, 0, false)
+                wasOnMission = false
+            end
+            if unit:GetX() ~= e.x or unit:GetY() ~= e.y then
+                Game.SelectionListMove(plot, e.alt, e.shift, e.ctrl)
+            end
         end
     end)
     guard = false
@@ -1050,8 +1082,26 @@ local function ProcessOrders()
         local e = current
         local unit = player:GetUnitByID(e.id)
         local done, resend = false, false
-        if not unit or unit:IsDelayedDeath() or e.kind ~= "move" then
+        if not unit or unit:IsDelayedDeath() then
             done = true
+        elseif e.kind ~= "move" then
+            -- alert / sleep: make sure the unit really stopped asking for orders
+            if not UnitIsIdle(unit) then
+                done = true
+                Log("unit " .. e.id .. " confirmed on " .. e.kind)
+            elseif tick - e.tick >= OrderWait() then
+                done = true
+                if e.attempts < MAX_SEND_ATTEMPTS then
+                    resend = true
+                    Log("unit " .. e.id .. " ignored " .. e.kind .. ", resending")
+                elseif e.kind == "alert" then
+                    resend = true
+                    e.kind, e.attempts = "sleep", 0
+                    Log("unit " .. e.id .. " would not go on alert, putting it to sleep")
+                else
+                    Log("unit " .. e.id .. " would not sleep, moves left " .. tostring(MovesLeftOf(unit)))
+                end
+            end
         elseif unit:GetX() * 1024 + unit:GetY() ~= e.key
                or (UnitOnMission(unit) and not e.wasOnMission)
                or MovesLeftOf(unit) ~= e.moves then
@@ -1131,8 +1181,9 @@ EnqueueOrder = function(e)
     if e.kind == "move" then
         for i = #orderQueue, 1, -1 do           -- newest order for a unit wins
             local o = orderQueue[i]
-            if o.kind == "move" and o.id == e.id then table.remove(orderQueue, i) end
+            if o.id == e.id then table.remove(orderQueue, i) end  -- old moves, alerts, sleeps
         end
+        if current and current.id == e.id then current = nil end    -- never re-send the old one
         queued[e.id] = true
     end
     orderQueue[#orderQueue + 1] = e
@@ -1287,6 +1338,17 @@ local function CheckMovementComplete()
             pending = pending + 1               -- keep the trip until it can be told
             return
         end
+        -- the game ignores alert and sleep from a unit with no movement left:
+        -- keep the trip open and settle it when the next turn starts
+        if MovesLeftOf(unit) <= 0 then
+            pending = pending + 1
+            t.spent = t.spent or {}
+            if t.spent[id] ~= turn then
+                t.spent[id] = turn
+                Log("unit " .. id .. " arrived with no moves left, settling it next turn")
+            end
+            return
+        end
         t.slept[id] = true
         local kind = unit:IsCombatUnit() and "alert" or "sleep"
         EnqueueOrder({ kind = kind, id = id })
@@ -1396,6 +1458,14 @@ OnFrameUpdate = function()
     userAction = false
     if ownFrames > 0 then ownFrames = ownFrames - 1 end
 
+    if F.press and Now() - F.press.time > ASSIGN_PRESS_TIME then
+        local ok, err = pcall(F.FlushPress)
+        if not ok then
+            guard = false
+            Log("group select error: " .. tostring(err))
+        end
+    end
+
     -- Trip checks are throttled to one per CHECK_GAP seconds. A check that is
     -- too early stays pending (and keeps this callback alive, see the end of
     -- the function) so the last unit's arrival is never missed.
@@ -1456,6 +1526,11 @@ OnFrameUpdate = function()
         end
     end
 
+    if redrawMates and F.PublishGlow then
+        local ok, err = pcall(F.PublishGlow)
+        if not ok then Log("flag glow error: " .. tostring(err)) end
+    end
+
     if current or orderQueue[1] then
         local ok, err = pcall(ProcessOrders)
         if not ok then
@@ -1467,7 +1542,7 @@ OnFrameUpdate = function()
 
     -- Orders are paced one frame at a time, and a throttled trip check waits
     -- for its interval, so keep running while either is pending
-    if current or orderQueue[1] or moveCheckDirty or ownFrames > 0 then InstallUpdate() end
+    if current or orderQueue[1] or moveCheckDirty or ownFrames > 0 or F.press then InstallUpdate() end
 end
 
 -- Installs the per-frame callback once; it removes itself when it has run
@@ -1478,7 +1553,7 @@ InstallUpdate = function()
 end
 
 QueueRefresh = function(force)
-    if hlAvailable == false then return end
+    if hlAvailable == false and not FLAG_GLOW then return end
     hlDirty = true
     if force then
         -- the preview only depends on the selection, which forced refreshes
@@ -1567,7 +1642,7 @@ if Events.SerialEventUnitInfoDirty then
     Events.SerialEventUnitInfoDirty.Add(Safe("unit update", function()
         if refreshing or checking then return end
         if not IsMyTurn() then return end       -- other players' turns: nothing of ours can change
-        if litCount > 0 or destLit or next(F.mateLit) then QueueRefresh(false) end
+        if litCount > 0 or next(destLit) or next(F.mateLit) or next(F.glowLit) then QueueRefresh(false) end
         if moveTrackActive then QueueMoveCheck() end
     end))
 end
@@ -1576,13 +1651,13 @@ if Events.ActivePlayerTurnStart then
         -- A new turn is when blocked units need their orders re-sent. This also
         -- covers hotseat: the new active player gets their own trip and highlight.
         DropAllOrders()
-        F.adding, F.overBadge, F.eat = nil, false, nil
+        F.adding, F.overBadge, F.eat, F.press = nil, false, nil, nil
         if F.EndCreate then F.EndCreate() end
         if Controls.Formation then Controls.Formation:SetHide(true) end
         RefreshGroupBar()
         moveTrackActive = GetState(Game.GetActivePlayer()).moveTrack ~= nil
         -- (also repaints or clears overlays left by the previous hotseat player)
-        if litCount > 0 or destLit or next(pvHex) or next(F.mateLit) then QueueRefresh(true) end
+        if litCount > 0 or next(destLit) or next(pvHex) or next(F.mateLit) or next(F.glowLit) then QueueRefresh(true) end
         if moveTrackActive then QueueMoveCheck() end
     end))
 end
@@ -1868,7 +1943,7 @@ function F.RefreshMates()
     for key, hex in pairs(F.mateLit) do
         SetHexHighlight(hex, false, F.mateColor)
         if litHex[key] then SetHexHighlight(litHex[key], true, hlColor) end
-        if destLit and destLit.key == key then SetHexHighlight(destLit.hex, true, destColor) end
+        if destLit[key] then SetHexHighlight(destLit[key].hex, true, destLit[key].color) end
         if pvHex[key] then SetHexHighlight(pvHex[key], true, pvColor) end
     end
     F.mateLit = {}
@@ -1884,12 +1959,46 @@ function F.RefreshMates()
     for _, u in ipairs(F.Units(pid, n)) do
         local key = u:GetX() * 1024 + u:GetY()
         if key ~= own and not F.mateLit[key] and not litHex[key] and not pvHex[key]
-           and not (destLit and destLit.key == key) then
+           and not destLit[key] then
             local hex = MakeHex(u:GetX(), u:GetY())
             SetHexHighlight(hex, true, F.mateColor)
             F.mateLit[key] = hex
         end
     end
+end
+
+-- Tells the unit flags which units to glow: the selected units, or the whole
+-- group of a single selected unit. Only sent when that set changes.
+F.glowLit, F.glowSig = {}, nil
+function F.PublishGlow()
+    if not (FLAG_GLOW and LuaEvents) then return end
+    local pid = Game.GetActivePlayer()
+    local selected = GetState(pid).selected
+    local player, want = Players[pid], {}
+    if CountSet(selected, 2) >= 2 then
+        for id in pairs(selected) do
+            local u = player:GetUnitByID(id)
+            if u and not u:IsDelayedDeath() then want[id] = true end
+        end
+    else
+        local head = HeadUnit(pid)
+        local n = head and F.SlotOf(pid, head:GetID())
+        if n then
+            for _, u in ipairs(F.Units(pid, n)) do want[u:GetID()] = true end
+        end
+    end
+    local sig = pid .. ":" .. table.concat(SortedKeys(want), ",")
+    if sig == F.glowSig then return end
+    F.glowSig, F.glowLit = sig, want
+    LuaEvents.GroupMove_FlagGlow(pid, want, FLAG_GLOW_COLOR)
+end
+
+-- the flags can ask again if they load or rebuild after this script
+if LuaEvents then
+    LuaEvents.GroupMove_FlagGlowRequest.Add(Safe("flag glow request", function()
+        F.glowSig = nil
+        F.PublishGlow()
+    end))
 end
 
 -- Shows the group of the selected unit on the unit panel, or hides the badge
@@ -2155,7 +2264,7 @@ RefreshGroupBar = function()
     QueueRefresh(false)         -- group members may have changed
 end
 
-local function AssignGroup(n)
+local function AssignGroup(n, exact)
     local pid = Game.GetActivePlayer()
     local s = GetState(pid)
 
@@ -2163,7 +2272,7 @@ local function AssignGroup(n)
     -- it), the list is stale: group just that unit.
     local picked = s.selected
     local ok, head = pcall(UI.GetHeadSelectedUnit)
-    if ok and head and head:GetOwner() == pid and not picked[head:GetID()] then
+    if not exact and ok and head and head:GetOwner() == pid and not picked[head:GetID()] then
         picked = { [head:GetID()] = true }
         s.selected = picked
     end
@@ -2246,6 +2355,59 @@ local function DeselectGroup()
     snap = nil
     ResetMoveMode(true)
     QueueRefresh(true)
+    return true
+end
+
+-- A number key is held back for ASSIGN_PRESS_TIME. One press in that time
+-- selects the group; a second press adds the selected units to it.
+local function SelectionToAssign(pid)
+    local picked = {}
+    for id in pairs(GetState(pid).selected) do picked[id] = true end
+    -- a unit the game selected for you (or picked by its flag) may not be listed
+    local ok, head = pcall(UI.GetHeadSelectedUnit)
+    if ok and head and head:GetOwner() == pid and not picked[head:GetID()] then
+        picked = { [head:GetID()] = true }
+    end
+    if CountSet(picked) < math.max(ASSIGN_MIN_UNITS, 1) then return nil end
+    return picked
+end
+
+-- A single press: select group n, or if it is empty, deselect the current group
+local function SelectOrDeselect(n)
+    return RecallGroup(n) or DeselectGroup()
+end
+
+-- Acts on a waiting single press now
+function F.FlushPress()
+    local press = F.press
+    if not press then return end
+    F.press = nil
+    if press.player == Game.GetActivePlayer() then SelectOrDeselect(press.n) end
+end
+
+local function PressGroupKey(n)
+    local pid = Game.GetActivePlayer()
+    local press = F.press
+
+    if press and press.n == n and press.player == pid
+       and Now() - press.time <= ASSIGN_PRESS_TIME then
+        F.press = nil
+        local picked = SelectionToAssign(pid)
+        if not picked then RecallGroup(n) return true end
+        -- add to the group: its current members stay in it
+        for id in pairs(GetState(pid).groups[n]) do picked[id] = true end
+        GetState(pid).selected = picked
+        AssignGroup(n, true)
+        RecallGroup(n)
+        return true
+    end
+
+    F.FlushPress()          -- a different number was still waiting
+    -- nothing to select and nothing to assign: leave the key to the game
+    if next(GetState(pid).groups[n]) == nil and not SelectionToAssign(pid) then return false end
+    if not (os and os.clock) then return SelectOrDeselect(n) end    -- no clock to time with
+    F.press = { n = n, time = Now(), player = pid }
+    InstallUpdate()
     return true
 end
 
@@ -2494,23 +2656,8 @@ local function Eligible(unit)
     return true
 end
 
--- Screen-space pass. These globals can differ between builds, so the whole
--- pass runs inside a single pcall (see BoxSelect) instead of one per unit.
-local function CollectScreen(player, left, top, right, bottom)
-    local picked = {}
-    for unit in player:Units() do
-        if Eligible(unit) then
-            local world = HexToWorld(ToHexFromGrid(Vector2(unit:GetX(), unit:GetY())))
-            local sx, sy = WorldPositionToScreenXY(world)
-            if sx >= left and sx <= right and sy >= top and sy <= bottom then
-                picked[#picked + 1] = unit
-            end
-        end
-    end
-    return picked
-end
-
--- Fallback: compare positions as they appear on the map. Odd rows sit half a
+-- The game has no world-to-screen function, so units are matched on the map:
+-- compare positions as they appear on the map. Odd rows sit half a
 -- hex to the right, so raw grid columns don't match the box drawn on screen.
 local function CollectHex(player)
     local picked = {}
@@ -2544,26 +2691,10 @@ local function CollectHex(player)
     return picked
 end
 
-local screenOK = nil           -- nil = untested, true = works, false = use hex box
-
-local function BoxSelect(x1, y1, x2, y2, addToSelection)
-    local left,  right  = math.min(x1, x2), math.max(x1, x2)
-    local top,   bottom = math.min(y1, y2), math.max(y1, y2)
+local function BoxSelect(addToSelection)
     local pid = Game.GetActivePlayer()
     local player = Players[pid]
-
-    local picked
-    if screenOK ~= false then
-        local ok, result = pcall(CollectScreen, player, left, top, right, bottom)
-        if ok then
-            screenOK = true
-            picked = result
-        else
-            screenOK = false
-            Log("screen projection unavailable (" .. tostring(result) .. "), using hex box from now on")
-        end
-    end
-    if not picked then picked = CollectHex(player) end
+    local picked = CollectHex(player)
     Log("box picked " .. #picked .. " units")
 
     if #picked == 0 then return false end
@@ -2651,9 +2782,10 @@ local function DispatchMove(plot, alt, shift, ctrl)
         s.moveTrack = t
     end
     t.turn = turn
+    t.batch = (t.batch or 0) + 1
     for _, e in ipairs(units) do
         local dx, dy = e.dest:GetX(), e.dest:GetY()
-        t.dest[e.id]    = { x = dx, y = dy, tx = dx, ty = dy, spread = e.spread }
+        t.dest[e.id]    = { x = dx, y = dy, tx = dx, ty = dy, spread = e.spread, batch = t.batch }
         t.ordered[e.id] = turn          -- just ordered, don't re-send this turn
         t.tries[e.id]   = 0
         t.gaveUp[e.id]  = nil
@@ -2664,7 +2796,7 @@ local function DispatchMove(plot, alt, shift, ctrl)
         t.alertTurn     = nil
         t.pos[e.id]     = nil
         EnqueueOrder({ kind = "move", id = e.id, x = dx, y = dy, tx = dx, ty = dy,
-                       alt = alt, shift = shift, ctrl = ctrl })
+                       alt = alt, shift = shift, ctrl = ctrl, cancel = true })
     end
     moveTrackActive = true
     QueueMoveCheck()
@@ -2691,6 +2823,22 @@ local function BoxModifierHeld()
     return ctrl or alt
 end
 
+-- True if this press is the second half of a double click made in normal
+-- selection mode (never while picking a move or attack target)
+local function IsSecondClick(isDoubleMessage)
+    if not DOUBLE_CLICK_DRAG then return false end
+    local ok, mode = pcall(UI.GetInterfaceMode)
+    if ok and InterfaceModeTypes and mode ~= InterfaceModeTypes.INTERFACEMODE_SELECTION then
+        return false
+    end
+    if isDoubleMessage then return true end
+    if not (os and os.clock and lastClickTime) then return false end
+    if os.clock() - lastClickTime > DOUBLE_CLICK_TIME then return false end
+    local x, y = UIManager:GetMousePos()
+    return math.abs(x - pressX) <= DOUBLE_CLICK_SLOP
+       and math.abs(y - pressY) <= DOUBLE_CLICK_SLOP
+end
+
 local function InputHandlerImpl(uiMsg, wParam)
 
     -- With the popup open only Escape and the side button are ours; typing and clicks go to it
@@ -2703,6 +2851,15 @@ local function InputHandlerImpl(uiMsg, wParam)
         end
         return false
     end
+
+    -- a mouse press ends the wait, so the group is selected before it is used
+    if F.press and (uiMsg == MSG_LDOWN or uiMsg == MSG_LDBL
+                    or uiMsg == MSG_RDOWN or uiMsg == MSG_XDOWN) then
+        F.FlushPress()
+    end
+
+    local isDoubleMessage = uiMsg == MSG_LDBL
+    if isDoubleMessage then uiMsg = MSG_LDOWN end
 
     -- the button-up that belongs to a press we swallowed
     if F.eat == uiMsg then
@@ -2754,13 +2911,18 @@ local function InputHandlerImpl(uiMsg, wParam)
     -- Mouse. Without the modifier(s) nothing here is swallowed, so normal
     -- clicks and left-drag map panning behave exactly as before.
     if uiMsg == MSG_LDOWN then
-        if BoxModifierHeld() then
+        local modifier = BoxModifierHeld()
+        doubleBox = not modifier and IsSecondClick(isDoubleMessage)
+        lastClickTime = nil
+        if modifier or doubleBox then
+            clickTracking = false
             boxing, dragging = true, false
             startX, startY = UIManager:GetMousePos()
             startHexX, startHexY = UI.GetMouseOverHex()
             return true            -- swallow so the map doesn't pan
         end
         boxing = false
+        pressX, pressY = UIManager:GetMousePos()
         MarkUserAction()
         clickTracking = CLICK_CANCELS and not UIManager:GetShift() and HasGroupSelected()
         if clickTracking then clickX, clickY = UIManager:GetMousePos() end
@@ -2793,21 +2955,31 @@ local function InputHandlerImpl(uiMsg, wParam)
             boxing, dragging = false, false
             HideBox()
             if wasDragging then
-                local x, y = UIManager:GetMousePos()
                 if not F.creating then
-                    BoxSelect(startX, startY, x, y, UIManager:GetShift())
-                elseif BoxSelect(startX, startY, x, y, false) then
+                    BoxSelect(UIManager:GetShift())
+                elseif BoxSelect(false) then
                     -- an empty box leaves the mode on, so you can drag again
                     local n = F.FreeSlot()
                     F.EndCreate()
                     if n then AssignGroup(n) end
                     F.Toggle()
                 end
+            elseif doubleBox then
+                -- a double click without a drag: let the release through
+                MarkUserAction()
+                return false
             end
             return true
         end
 
         MarkUserAction()
+
+        if pressX and os and os.clock then
+            local x, y = UIManager:GetMousePos()
+            if math.abs(x - pressX) <= DRAG_THRESHOLD and math.abs(y - pressY) <= DRAG_THRESHOLD then
+                lastClickTime = os.clock()
+            end
+        end
 
         -- Plain click (not a drag) while a group is selected: cancel it.
         -- The click still passes through; we only clear if the group is still
@@ -2895,7 +3067,7 @@ local function InputHandlerImpl(uiMsg, wParam)
             return true
         end
         if not UIManager:GetShift() and not UIManager:GetAlt() then
-            return RecallGroup(n)
+            return PressGroupKey(n)
         end
     end
 
